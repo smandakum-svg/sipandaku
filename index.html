@@ -1,1 +1,1108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>SIPANDAKU - SMA Negeri 2 Kumai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { blue: '#0f4c81', dark: '#0a3358', orange: '#f97316', orangeHover: '#ea580c' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .hidden-view { display: none !important; }
+    .hero-gradient { background: linear-gradient(135deg, #0a3358 0%, #0f4c81 60%, #1d6fa5 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
 
+  <!-- ==================== CUSTOM POPUP / MODAL SYSTEM ==================== -->
+  <div id="custom-popup" class="hidden-view fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[999] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-4 border border-slate-100">
+      <div id="popup-icon" class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl"></div>
+      <h3 id="popup-title" class="text-xl font-bold text-slate-800">Judul</h3>
+      <p id="popup-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div id="popup-buttons" class="flex justify-center gap-3 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 1. LANDING PAGE ==================== -->
+  <div id="view-landing" class="min-h-screen flex flex-col">
+    <nav class="bg-white/95 backdrop-blur sticky top-0 z-40 border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img src="https://iili.io/oAPZUnj.webp" alt="Logo SMAN 2 Kumai" class="h-10 w-10 object-contain">
+          <div>
+            <h1 class="font-bold text-brand-blue text-lg leading-tight">SIPANDAKU</h1>
+            <p class="text-[11px] text-slate-500 font-medium">SMA Negeri 2 Kumai</p>
+          </div>
+        </div>
+        <button onclick="showView('login')" class="bg-brand-orange hover:bg-brand-orangeHover text-white px-5 py-2 rounded-lg font-semibold text-sm shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk Sistem
+        </button>
+      </div>
+    </nav>
+
+    <section class="hero-gradient text-white py-16 lg:py-24 px-4">
+      <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <span class="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1 rounded-full text-xs font-semibold tracking-wide text-orange-200">
+            <i class="fa-solid fa-shield-halved"></i> Platform Arsip Digital Resmi
+          </span>
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">SIPANDAKU</h1>
+          <h2 class="text-xl sm:text-2xl font-semibold text-blue-100">Sistem Penyimpanan Arsip Digital SMANDAKU</h2>
+          <p class="text-lg italic font-medium text-orange-300 border-l-4 border-brand-orange pl-4">"Satu Sistem, Semua Arsip Tersimpan Aman."</p>
+          <p class="text-blue-50 leading-relaxed text-sm sm:text-base">
+            Selamat Datang di SIPANDAKU, platform pengelolaan arsip digital SMA Negeri 2 Kumai yang dirancang untuk memudahkan Guru dan Tenaga Kependidikan dalam menyimpan, mengelola, menemukan, serta mengakses dokumen secara praktis, terstruktur, dan terintegrasi.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="showView('login')" class="bg-brand-orange hover:bg-brand-orangeHover text-white px-6 py-3 rounded-xl font-bold shadow-lg transition flex items-center gap-2">
+              Mulai Kelola Arsip <i class="fa-solid fa-arrow-right"></i>
+            </button>
+            <a href="#keunggulan" class="bg-white/10 hover:bg-white/20 border border-white/30 text-white px-6 py-3 rounded-xl font-semibold transition">Pelajari Fitur</a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="bg-white/10 backdrop-blur-md border border-white/20 p-8 rounded-3xl text-center shadow-2xl max-w-sm w-full">
+            <img src="https://iili.io/oAPZUnj.webp" alt="Logo SMANDAKU" class="h-36 w-36 mx-auto object-contain drop-shadow-xl mb-4">
+            <h3 class="font-bold text-xl">SMA Negeri 2 Kumai</h3>
+            <p class="text-sm text-blue-100 mt-1">Arsip Digital Terintegrasi Google Drive</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16 px-4 bg-white overflow-hidden">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-5 flex justify-center items-end">
+          <img src="https://iili.io/SrRq7c1G.png" alt="Kepala SMA Negeri 2 Kumai" class="w-72 sm:w-80 md:w-full max-w-sm h-auto object-contain drop-shadow-2xl">
+        </div>
+        <div class="md:col-span-7 space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Sambutan Kepala Sekolah</span>
+          <h3 class="text-2xl sm:text-3xl font-bold text-brand-blue">Selamat Datang di SIPANDAKU</h3>
+          <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
+            Selamat datang di SIPANDAKU (Sistem Penyimpanan Arsip Digital SMANDAKU). Aplikasi ini hadir sebagai upaya SMA Negeri 2 Kumai dalam mewujudkan pengelolaan arsip digital yang lebih tertib, praktis, terintegrasi, dan mudah diakses oleh seluruh Guru dan Tenaga Kependidikan (GTK).
+          </p>
+          <p class="text-slate-700 font-semibold italic text-sm sm:text-base">Mari bersama membangun budaya kerja digital di SMAN 2 Kumai.</p>
+          <div class="pt-3 border-t border-slate-200">
+            <p class="font-bold text-brand-blue text-lg">Kepala SMA Negeri 2 Kumai</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="keunggulan" class="py-16 px-4 bg-slate-50">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Keunggulan Sistem</span>
+          <h2 class="text-3xl font-bold text-brand-blue mt-1">Mengapa Menggunakan SIPANDAKU?</h2>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><i class="fa-solid fa-database text-brand-blue text-2xl mb-3"></i><h3 class="font-bold text-lg mb-1">Penyimpanan Terpusat</h3><p class="text-sm text-slate-600">Seluruh dokumen dan arsip GTK tersimpan dalam satu sistem yang terorganisasi.</p></div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><i class="fa-solid fa-magnifying-glass text-brand-orange text-2xl mb-3"></i><h3 class="font-bold text-lg mb-1">Pencarian Mudah dan Cepat</h3><p class="text-sm text-slate-600">Temukan dokumen tanpa mencari tumpukan berkas secara manual.</p></div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><i class="fa-solid fa-lock text-brand-blue text-2xl mb-3"></i><h3 class="font-bold text-lg mb-1">Arsip Lebih Terjaga</h3><p class="text-sm text-slate-600">Pengelolaan akses dokumen membantu menjaga keamanan dan kerahasiaan arsip.</p></div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><i class="fa-solid fa-laptop-mobile text-brand-orange text-2xl mb-3"></i><h3 class="font-bold text-lg mb-1">Akses Fleksibel</h3><p class="text-sm text-slate-600">Akses arsip melalui komputer, laptop, maupun smartphone.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="hero-gradient text-white py-10 px-4 mt-auto text-center space-y-2">
+      <h2 class="text-xl font-bold">SIPANDAKU - SMA NEGERI 2 KUMAI</h2>
+      <p class="text-xs text-blue-100 italic">"Satu Sistem, Semua Arsip Tersimpan Aman."</p>
+    </footer>
+  </div>
+
+  <!-- ==================== 2. LOGIN VIEW ==================== -->
+  <div id="view-login" class="hidden-view min-h-screen hero-gradient flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 space-y-6">
+      <div class="text-center">
+        <img src="https://iili.io/oAPZUnj.webp" alt="Logo" class="h-16 w-16 mx-auto mb-3 object-contain">
+        <h2 class="text-2xl font-bold text-brand-blue">Login SIPANDAKU</h2>
+        <p class="text-xs text-slate-500 mt-1">Masuk sebagai Admin atau GTK SMANDAKU</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Username</label>
+          <input type="text" id="login-username" required placeholder="Masukkan username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-blue outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-blue outline-none">
+        </div>
+        <button type="submit" class="w-full bg-brand-blue hover:bg-brand-dark text-white font-bold py-3 rounded-xl shadow transition">Masuk Sekarang</button>
+      </form>
+      <div class="text-center pt-2">
+        <button onclick="showView('landing')" class="text-sm text-slate-500 hover:text-brand-blue font-medium"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. ADMIN PANEL ==================== -->
+  <div id="view-admin" class="hidden-view min-h-screen flex flex-col lg:flex-row">
+    <aside class="bg-brand-dark text-white w-full lg:w-64 flex-shrink-0 flex flex-col">
+      <div class="p-5 flex items-center gap-3 border-b border-white/10">
+        <img src="https://iili.io/oAPZUnj.webp" class="h-9 w-9 object-contain">
+        <div>
+          <h2 class="font-bold leading-tight">SIPANDAKU</h2>
+          <p class="text-[11px] text-orange-300 font-semibold">Panel Administrator</p>
+        </div>
+      </div>
+      <nav class="p-3 space-y-1 flex-1 flex lg:flex-col overflow-x-auto">
+        <button onclick="switchAdminTab('dashboard')" id="btn-adm-dashboard" class="w-full text-left px-4 py-2.5 rounded-xl bg-brand-orange text-white font-medium text-sm flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </button>
+        <button onclick="switchAdminTab('gtk')" id="btn-adm-gtk" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium text-sm flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-users"></i> Data & Arsip GTK
+        </button>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <button onclick="logout()" class="w-full py-2 rounded-xl bg-red-600/80 hover:bg-red-600 text-white text-sm font-semibold flex items-center justify-center gap-2"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
+      <div id="adm-tab-dashboard" class="space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-brand-blue">Dashboard Administrator</h1>
+            <p class="text-sm text-slate-500">Ringkasan data dan progres kelengkapan arsip GTK</p>
+          </div>
+          <button onclick="loadAdminDashboard()" class="bg-white border border-slate-300 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2"><i class="fa-solid fa-rotate"></i> Segarkan Data</button>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-5">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div><p class="text-xs font-semibold text-slate-500 uppercase">Total GTK</p><h3 id="stat-total-gtk" class="text-3xl font-extrabold text-brand-blue mt-1">0</h3></div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-brand-blue flex items-center justify-center text-xl"><i class="fa-solid fa-chalkboard-user"></i></div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div><p class="text-xs font-semibold text-slate-500 uppercase">Total Dokumen Arsip</p><h3 id="stat-total-arsip" class="text-3xl font-extrabold text-brand-orange mt-1">0</h3></div>
+            <div class="w-12 h-12 rounded-2xl bg-orange-100 text-brand-orange flex items-center justify-center text-xl"><i class="fa-solid fa-file-pdf"></i></div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-2"><p class="text-xs font-semibold text-slate-500 uppercase">Rata-rata Progres</p><span id="stat-avg-progress" class="text-sm font-bold text-brand-blue">0%</span></div>
+            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden"><div id="stat-avg-progress-bar" class="bg-brand-orange h-3 rounded-full" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><h3 class="font-bold text-slate-800 mb-4">Statistik Status Kepegawaian</h3><canvas id="chartStatus" height="220"></canvas></div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><h3 class="font-bold text-slate-800 mb-4">Jumlah Dokumen per Kategori</h3><canvas id="chartArsip" height="220"></canvas></div>
+        </div>
+      </div>
+
+      <div id="adm-tab-gtk" class="hidden-view space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <div><h1 class="text-2xl font-bold text-brand-blue">Data & Arsip GTK</h1><p class="text-sm text-slate-500">Tambah, edit, hapus, import, dan lihat detail semua arsip GTK</p></div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openImportGTKModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm shadow flex items-center gap-2"><i class="fa-solid fa-file-excel"></i> Import Excel</button>
+            <button onclick="openAddGTKModal()" class="bg-brand-orange hover:bg-brand-orangeHover text-white px-5 py-2.5 rounded-xl font-semibold text-sm shadow flex items-center gap-2"><i class="fa-solid fa-plus"></i> Tambah Data Awal GTK</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">Nama GTK</th>
+                <th class="px-4 py-3">Username / Pass</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">NIP</th>
+                <th class="px-4 py-3">Progres Arsip</th>
+                <th class="px-4 py-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="admin-gtk-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Tambah / Edit GTK (Admin) -->
+  <div id="modal-add-gtk" class="hidden-view fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="modal-gtk-title" class="font-bold text-lg text-brand-blue">Tambah Data Awal GTK</h3>
+        <button onclick="closeAddGTKModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="submitAddOrEditGTK(event)" class="grid sm:grid-cols-2 gap-4 text-sm">
+        <input type="hidden" id="adm-is-edit" value="false">
+        <div><label class="font-semibold">Username Login *</label><input id="adm-in-user" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+        <div><label class="font-semibold">Password Login *</label><input id="adm-in-pass" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+        <div><label class="font-semibold">Nama Lengkap *</label><input id="adm-in-nama" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+        <div><label class="font-semibold">NIK *</label><input id="adm-in-nik" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+        <div>
+          <label class="font-semibold">Status Kepegawaian *</label>
+          <select id="adm-in-status" onchange="toggleNIP('adm-in-status', 'adm-wrap-nip')" class="w-full mt-1 px-3 py-2 border rounded-lg">
+            <option value="PNS">PNS</option><option value="PPPK">PPPK</option><option value="PPPK PW">PPPK PW</option><option value="Honorer">Honorer</option>
+          </select>
+        </div>
+        <div id="adm-wrap-nip"><label class="font-semibold">NIP</label><input id="adm-in-nip" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeAddGTKModal()" class="px-4 py-2 rounded-lg border">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-brand-blue text-white font-semibold">Simpan GTK</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Import Excel GTK (Admin) -->
+  <div id="modal-import-gtk" class="hidden-view fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-lg text-brand-blue"><i class="fa-solid fa-file-excel text-emerald-600 mr-2"></i>Import Data GTK dari Excel</h3>
+        <button onclick="closeImportGTKModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-xs text-slate-700 space-y-2">
+        <p class="font-bold text-brand-blue">Format Kolom Excel Wajib:</p>
+        <p><code>Username</code> | <code>Password</code> | <code>Nama</code> | <code>NIK</code> | <code>Status_Kepegawaian</code> | <code>NIP</code></p>
+        <p class="text-slate-500">Status yang didukung: <b>PNS</b>, <b>PPPK</b>, <b>PPPK PW</b>, atau <b>Honorer</b>. Kolom NIP boleh dikosongkan untuk Honorer.</p>
+        <button type="button" onclick="downloadTemplateExcelGTK()" class="mt-1 inline-flex items-center gap-2 bg-white border border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white px-3 py-1.5 rounded-lg font-semibold transition">
+          <i class="fa-solid fa-download"></i> Download Template Excel
+        </button>
+      </div>
+      <form onsubmit="submitImportExcelGTK(event)" class="space-y-4 text-sm">
+        <div>
+          <label class="font-semibold block mb-1">Pilih File Excel (.xlsx / .xls / .csv)</label>
+          <input type="file" id="import-gtk-file" accept=".xlsx,.xls,.csv" required class="w-full px-3 py-2 border rounded-xl bg-slate-50">
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeImportGTKModal()" class="px-4 py-2 rounded-xl border">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"><i class="fa-solid fa-upload mr-1"></i> Mulai Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail Lengkap GTK & Arsip (Admin) -->
+  <div id="modal-detail-gtk" class="hidden-view fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-3 sticky top-0 bg-white z-10">
+        <div>
+          <h3 id="detail-gtk-name" class="font-bold text-xl text-brand-blue">Detail GTK</h3>
+          <p id="detail-gtk-subtitle" class="text-xs text-slate-500">Biodata lengkap dan seluruh dokumen yang telah diunggah</p>
+        </div>
+        <button onclick="closeDetailGTKModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-2xl"></i></button>
+      </div>
+      <div id="detail-gtk-content" class="space-y-6 text-sm"></div>
+      <div class="flex justify-end pt-3 border-t">
+        <button onclick="closeDetailGTKModal()" class="px-5 py-2 rounded-xl bg-brand-blue text-white font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. GTK PANEL ==================== -->
+  <div id="view-gtk" class="hidden-view min-h-screen flex flex-col lg:flex-row">
+    <aside class="bg-brand-blue text-white w-full lg:w-64 flex-shrink-0 flex flex-col">
+      <div class="p-5 flex items-center gap-3 border-b border-white/10">
+        <img src="https://iili.io/oAPZUnj.webp" class="h-9 w-9 object-contain">
+        <div class="overflow-hidden">
+          <h2 class="font-bold leading-tight truncate" id="gtk-sidebar-name">GTK SMANDAKU</h2>
+          <p class="text-[11px] text-orange-300 font-semibold" id="gtk-sidebar-status">-</p>
+        </div>
+      </div>
+      <nav class="p-3 space-y-1 flex-1 flex lg:flex-col overflow-x-auto text-sm">
+        <button onclick="switchGTKTab('biodata')" id="nav-gtk-biodata" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl bg-brand-orange text-white font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-id-card"></i> Biodata GTK
+        </button>
+        <button onclick="switchGTKTab('ijazah')" id="nav-gtk-ijazah" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-graduation-cap"></i> Ijazah
+        </button>
+        <button onclick="switchGTKTab('sk-pengangkatan')" id="nav-gtk-sk-pengangkatan" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-file-signature"></i> SK Pengangkatan
+        </button>
+        <button onclick="switchGTKTab('sk-kepangkatan')" id="nav-gtk-sk-kepangkatan" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-award"></i> SK Kepangkatan
+        </button>
+        <button onclick="switchGTKTab('sk-berkala')" id="nav-gtk-sk-berkala" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-calendar-check"></i> SK Berkala
+        </button>
+        <button onclick="switchGTKTab('kependudukan')" id="nav-gtk-kependudukan" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-address-card"></i> Kependudukan
+        </button>
+        <button onclick="switchGTKTab('pelatihan')" id="nav-gtk-pelatihan" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-certificate"></i> Pelatihan
+        </button>
+        <button onclick="switchGTKTab('password')" id="nav-gtk-password" class="gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap">
+          <i class="fa-solid fa-key"></i> Ganti Password
+        </button>
+      </nav>
+      <div class="p-4 border-t border-white/10">
+        <button onclick="logout()" class="w-full py-2 rounded-xl bg-red-600/80 hover:bg-red-600 text-white text-sm font-semibold flex items-center justify-center gap-2"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-4 sm:p-8 overflow-y-auto space-y-6">
+      <!-- Progress Bar GTK -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <div><h3 class="font-bold text-brand-blue">Progres Kelengkapan Arsip Anda</h3><p class="text-xs text-slate-500" id="gtk-progress-text">Memuat...</p></div>
+          <span class="text-xl font-extrabold text-brand-orange" id="gtk-progress-pct">0%</span>
+        </div>
+        <div class="w-full bg-slate-200 rounded-full h-3.5 overflow-hidden">
+          <div id="gtk-progress-bar" class="bg-gradient-to-r from-brand-blue to-brand-orange h-3.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- TAB: BIODATA GTK -->
+      <div id="gtk-tab-biodata" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-xl font-bold text-brand-blue mb-4">Lengkapi Biodata GTK</h2>
+        <form onsubmit="submitBiodata(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div><label class="font-semibold">Nama Lengkap</label><input id="bio-nama" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">NIK</label><input id="bio-nik" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Jenis Kelamin</label><select id="bio-jk" class="w-full mt-1 px-3 py-2 border rounded-lg"><option>Laki-laki</option><option>Perempuan</option></select></div>
+          <div><label class="font-semibold">Tempat Lahir</label><input id="bio-tmp-lahir" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Tanggal Lahir</label><input type="date" id="bio-tgl-lahir" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Alamat Jalan</label><input id="bio-alamat" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">RT / RW</label><input id="bio-rtrw" placeholder="001/002" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Desa / Kelurahan</label><input id="bio-desa" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Kecamatan</label><input id="bio-kecamatan" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Kabupaten</label><input id="bio-kabupaten" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Provinsi</label><input id="bio-provinsi" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">No. Kartu Keluarga</label><input id="bio-kk" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Agama</label><select id="bio-agama" class="w-full mt-1 px-3 py-2 border rounded-lg"><option>Islam</option><option>Kristen</option><option>Katolik</option><option>Hindu</option><option>Buddha</option><option>Konghucu</option></select></div>
+          <div><label class="font-semibold">NPWP</label><input id="bio-npwp" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Status Perkawinan</label><select id="bio-kawin" onchange="toggleKawin()" class="w-full mt-1 px-3 py-2 border rounded-lg"><option value="Belum Kawin">Belum Kawin</option><option value="Kawin">Kawin</option><option value="Janda/Duda">Janda/Duda</option></select></div>
+          <div id="wrap-pasangan-nama" class="hidden-view"><label class="font-semibold">Nama Suami / Istri</label><input id="bio-pasangan-nama" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div id="wrap-pasangan-kerja" class="hidden-view"><label class="font-semibold">Pekerjaan Suami / Istri</label><input id="bio-pasangan-kerja" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Status Kepegawaian</label><select id="bio-status" onchange="toggleNIP('bio-status', 'bio-wrap-nip'); populatePangkatSelect(this.value);" class="w-full mt-1 px-3 py-2 border rounded-lg"><option value="PNS">PNS</option><option value="PPPK">PPPK</option><option value="PPPK PW">PPPK PW</option><option value="Honorer">Honorer</option></select></div>
+          <div id="bio-wrap-nip"><label class="font-semibold">NIP</label><input id="bio-nip" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div class="sm:col-span-2 lg:col-span-3 pt-4 flex justify-end">
+            <button type="submit" class="bg-brand-blue hover:bg-brand-dark text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-save mr-2"></i> Simpan Biodata</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB: IJAZAH -->
+      <div id="gtk-tab-ijazah" class="hidden-view space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-bold text-brand-blue mb-4">Upload Arsip Ijazah (PDF)</h2>
+          <form id="form-ijazah" onsubmit="submitIjazah(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <input type="hidden" id="ijz-id"><input type="hidden" id="ijz-old-name"><input type="hidden" id="ijz-old-url">
+            <div><label class="font-semibold">Jenjang Pendidikan</label><select id="ijz-jenjang" class="w-full mt-1 px-3 py-2 border rounded-lg"><option>SD</option><option>SMP</option><option>SMA/SMK</option><option>D3</option><option>S1</option><option>S2</option><option>S3</option></select></div>
+            <div><label class="font-semibold">Satuan Pendidikan Formal</label><input id="ijz-satuan" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Fakultas / Jurusan</label><input id="ijz-fakultas" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Tahun Masuk</label><input type="number" id="ijz-masuk" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Tahun Lulus</label><input type="number" id="ijz-lulus" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">NIS / NIM</label><input id="ijz-nis" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Gelar Akademik</label><input id="ijz-gelar" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div class="sm:col-span-2"><label class="font-semibold">Upload File PDF</label><input type="file" id="ijz-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="resetArsipForm('ijazah')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
+              <button type="submit" class="bg-brand-orange hover:bg-brand-orangeHover text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Ijazah</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border p-4 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase"><tr><th class="p-3">Jenjang</th><th class="p-3">Satuan Pendidikan</th><th class="p-3">Tahun Lulus</th><th class="p-3">File</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="tbody-ijazah" class="divide-y"></tbody></table></div>
+      </div>
+
+      <!-- TAB: SK PENGANGKATAN -->
+      <div id="gtk-tab-sk-pengangkatan" class="hidden-view space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-bold text-brand-blue mb-4">Upload SK Pengangkatan (PDF)</h2>
+          <form id="form-skpeng" onsubmit="submitSKPengangkatan(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <input type="hidden" id="skpeng-id"><input type="hidden" id="skpeng-old-name"><input type="hidden" id="skpeng-old-url">
+            <div><label class="font-semibold">Jenis SK</label><select id="skpeng-jenis" class="w-full mt-1 px-3 py-2 border rounded-lg"><option>SK. Pengangkatan</option><option>SK CPNS</option><option>SK PNS</option></select></div>
+            <div><label class="font-semibold">Nomor SK</label><input id="skpeng-nomor" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Tanggal SK</label><input type="date" id="skpeng-tgl" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">TMT SK</label><input type="date" id="skpeng-tmt" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Pejabat Pengangkat</label><input id="skpeng-pejabat" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Upload SK PDF</label><input type="file" id="skpeng-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="resetArsipForm('skpeng')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
+              <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan SK</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border p-4 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase"><tr><th class="p-3">Jenis SK</th><th class="p-3">Nomor SK</th><th class="p-3">TMT</th><th class="p-3">File</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="tbody-skpeng" class="divide-y"></tbody></table></div>
+      </div>
+
+      <!-- TAB: SK KEPANGKATAN -->
+      <div id="gtk-tab-sk-kepangkatan" class="hidden-view space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-bold text-brand-blue mb-4">Upload SK Kepangkatan (PDF)</h2>
+          <form id="form-skpang" onsubmit="submitSKKepangkatan(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <input type="hidden" id="skpang-id"><input type="hidden" id="skpang-old-name"><input type="hidden" id="skpang-old-url">
+            <div><label class="font-semibold">Pangkat / Golongan</label><select id="skpang-gol" class="pangkat-select w-full mt-1 px-3 py-2 border rounded-lg"></select></div>
+            <div><label class="font-semibold">Nomor SK</label><input id="skpang-nomor" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Tanggal SK</label><input type="date" id="skpang-tgl" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">TMT Pangkat</label><input type="date" id="skpang-tmt" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Masa Kerja (Tahun)</label><input type="number" id="skpang-thn" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Masa Kerja (Bulan)</label><input type="number" id="skpang-bln" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3"><label class="font-semibold">Upload SK PDF</label><input type="file" id="skpang-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="resetArsipForm('skpang')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
+              <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan SK Kepangkatan</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border p-4 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase"><tr><th class="p-3">Pangkat/Gol</th><th class="p-3">Nomor SK</th><th class="p-3">TMT</th><th class="p-3">File</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="tbody-skpang" class="divide-y"></tbody></table></div>
+      </div>
+
+      <!-- TAB: SK BERKALA -->
+      <div id="gtk-tab-sk-berkala" class="hidden-view space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-bold text-brand-blue mb-4">Upload SK Berkala (PDF)</h2>
+          <form id="form-skberk" onsubmit="submitSKBerkala(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <input type="hidden" id="skberk-id"><input type="hidden" id="skberk-old-name"><input type="hidden" id="skberk-old-url">
+            <div><label class="font-semibold">Pangkat / Golongan</label><select id="skberk-gol" class="pangkat-select w-full mt-1 px-3 py-2 border rounded-lg"></select></div>
+            <div><label class="font-semibold">Nomor SK</label><input id="skberk-nomor" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Tanggal SK</label><input type="date" id="skberk-tgl" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">TMT Berkala</label><input type="date" id="skberk-tmt" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Masa Kerja (Tahun)</label><input type="number" id="skberk-thn" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Masa Kerja (Bulan)</label><input type="number" id="skberk-bln" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3"><label class="font-semibold">Upload SK PDF</label><input type="file" id="skberk-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="resetArsipForm('skberk')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
+              <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan SK Berkala</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border p-4 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase"><tr><th class="p-3">Pangkat/Gol</th><th class="p-3">Nomor SK</th><th class="p-3">TMT</th><th class="p-3">File</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="tbody-skberk" class="divide-y"></tbody></table></div>
+      </div>
+
+      <!-- TAB: KEPENDUDUKAN -->
+      <div id="gtk-tab-kependudukan" class="hidden-view space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-bold text-brand-blue mb-4">Arsip Kependudukan & NPWP (PDF)</h2>
+          <form id="form-kep" onsubmit="submitKependudukan(event)" class="grid sm:grid-cols-2 gap-4 text-sm items-end">
+            <input type="hidden" id="kep-id"><input type="hidden" id="kep-old-name"><input type="hidden" id="kep-old-url">
+            <div><label class="font-semibold">Jenis Dokumen</label><select id="kep-jenis" class="w-full mt-1 px-3 py-2 border rounded-lg"><option>KTP</option><option>Kartu Keluarga</option><option>Akta Kelahiran</option><option>NPWP</option></select></div>
+            <div><label class="font-semibold">Upload File PDF</label><input type="file" id="kep-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 flex justify-end gap-2">
+              <button type="button" onclick="resetArsipForm('kep')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
+              <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Dokumen</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border p-4 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase"><tr><th class="p-3">Jenis Dokumen</th><th class="p-3">Nama File</th><th class="p-3">File</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="tbody-kep" class="divide-y"></tbody></table></div>
+      </div>
+
+      <!-- TAB: PELATIHAN -->
+      <div id="gtk-tab-pelatihan" class="hidden-view space-y-6">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h2 class="text-xl font-bold text-brand-blue mb-4">Riwayat Pelatihan & Sertifikat (PDF)</h2>
+          <form id="form-pelatihan" onsubmit="submitPelatihan(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            <input type="hidden" id="pel-id"><input type="hidden" id="pel-old-name"><input type="hidden" id="pel-old-url">
+            <div class="sm:col-span-2"><label class="font-semibold">Nama Pelatihan / Diklat</label><input id="pel-nama" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Penyelenggara</label><input id="pel-penyelenggara" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Tahun</label><input type="number" id="pel-tahun" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Jumlah JP (Jam Pelajaran)</label><input type="number" id="pel-jp" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold">Upload Sertifikat (PDF)</label><input type="file" id="pel-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
+              <button type="button" onclick="resetArsipForm('pelatihan')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
+              <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Sertifikat</button>
+            </div>
+          </form>
+        </div>
+        <div class="bg-white rounded-2xl border p-4 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100 text-xs uppercase"><tr><th class="p-3">Nama Pelatihan</th><th class="p-3">Penyelenggara</th><th class="p-3">Tahun / JP</th><th class="p-3">File</th><th class="p-3 text-center">Aksi</th></tr></thead><tbody id="tbody-pel" class="divide-y"></tbody></table></div>
+      </div>
+
+      <!-- TAB: GANTI PASSWORD -->
+      <div id="gtk-tab-password" class="hidden-view bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-lg">
+        <h2 class="text-xl font-bold text-brand-blue mb-4">Ganti Password Login</h2>
+        <form onsubmit="submitChangePassword(event)" class="space-y-4 text-sm">
+          <div><label class="font-semibold">Password Lama</label><input type="password" id="pwd-old" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Password Baru</label><input type="password" id="pwd-new" required minlength="4" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <div><label class="font-semibold">Konfirmasi Password Baru</label><input type="password" id="pwd-confirm" required minlength="4" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
+          <button type="submit" class="bg-brand-blue hover:bg-brand-dark text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-key mr-2"></i> Perbarui Password</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const SESSION_KEY = 'sipandaku_session_v1';
+    const TAB_KEY = 'sipandaku_last_tab_v1';
+
+    let currentUser = null;
+    let cachedAdminGTK = [];
+    let cachedGTKData = null;
+    let chartStatusInstance = null;
+    let chartArsipInstance = null;
+
+    const PANGKAT_PNS = [
+      'I.a - Juru Muda', 'I.b - Juru Muda Tk. I', 'I.c - Juru', 'I.d - Juru Tk. I',
+      'II.a - Pengatur Muda', 'II.b - Pengatur Muda Tk. I', 'II.c - Pengatur', 'II.d - Pengatur Tk. I',
+      'III.a - Penata Muda', 'III.b - Penata Muda Tk. I', 'III.c - Penata', 'III.d - Penata Tk. I',
+      'IV.a - Pembina', 'IV.b - Pembina Tk. I', 'IV.c - Pembina Utama Muda', 'IV.d - Pembina Utama Madya', 'IV.e - Pembina Utama'
+    ];
+
+    const PANGKAT_PPPK = [
+      'Golongan I', 'Golongan IV', 'Golongan V', 'Golongan VI',
+      'Golongan VII', 'Golongan IX', 'Golongan X', 'Golongan XI'
+    ];
+
+    function populatePangkatSelect(status) {
+      const s = String(status || '').trim().toUpperCase();
+      const list = (s === 'PPPK' || s === 'PPPK PW' || s === 'PPPK-PW') ? PANGKAT_PPPK : PANGKAT_PNS;
+      document.querySelectorAll('.pangkat-select').forEach(sel => {
+        const currentVal = sel.value;
+        sel.innerHTML = list.map(p => `<option value="${p}">${p}</option>`).join('');
+        if (list.includes(currentVal)) sel.value = currentVal;
+      });
+    }
+    populatePangkatSelect('PNS');
+
+    function applyStatusVisibility(status) {
+      const s = String(status || '').trim().toUpperCase();
+      const isASN = ['PNS', 'PPPK', 'PPPK PW', 'PPPK-PW'].includes(s);
+      const navKep = document.getElementById('nav-gtk-sk-kepangkatan');
+      const navBerk = document.getElementById('nav-gtk-sk-berkala');
+      if (navKep) navKep.classList.toggle('hidden-view', !isASN);
+      if (navBerk) navBerk.classList.toggle('hidden-view', !isASN);
+      return isASN;
+    }
+
+    function openPopup({ type = 'info', title = '', message = '', showCancel = false, confirmText = 'OK', onConfirm = null }) {
+      const box = document.getElementById('custom-popup');
+      const iconEl = document.getElementById('popup-icon');
+      const titleEl = document.getElementById('popup-title');
+      const msgEl = document.getElementById('popup-message');
+      const btnEl = document.getElementById('popup-buttons');
+
+      const styles = {
+        success: { bg: 'bg-green-100 text-green-600', icon: 'fa-solid fa-check' },
+        error: { bg: 'bg-red-100 text-red-600', icon: 'fa-solid fa-xmark' },
+        warning: { bg: 'bg-amber-100 text-amber-600', icon: 'fa-solid fa-triangle-exclamation' },
+        loading: { bg: 'bg-blue-100 text-brand-blue', icon: 'fa-solid fa-spinner fa-spin' },
+        info: { bg: 'bg-blue-100 text-brand-blue', icon: 'fa-solid fa-circle-info' }
+      };
+      const st = styles[type] || styles.info;
+      iconEl.className = `w-16 h-16 mx-auto rounded-full flex items-center justify-center text-3xl ${st.bg}`;
+      iconEl.innerHTML = `<i class="${st.icon}"></i>`;
+      titleEl.innerText = title;
+      msgEl.innerText = message;
+      btnEl.innerHTML = '';
+
+      if (type !== 'loading') {
+        if (showCancel) {
+          const bCancel = document.createElement('button');
+          bCancel.className = 'px-5 py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50';
+          bCancel.innerText = 'Batal';
+          bCancel.onclick = closePopup;
+          btnEl.appendChild(bCancel);
+        }
+        const bOk = document.createElement('button');
+        bOk.className = `px-6 py-2 rounded-xl text-white font-semibold text-sm shadow ${type === 'error' || type === 'warning' ? 'bg-red-500 hover:bg-red-600' : 'bg-brand-blue hover:bg-brand-dark'}`;
+        bOk.innerText = confirmText;
+        bOk.onclick = () => { closePopup(); if (onConfirm) onConfirm(); };
+        btnEl.appendChild(bOk);
+      }
+      box.classList.remove('hidden-view');
+    }
+
+    function closePopup() { document.getElementById('custom-popup').classList.add('hidden-view'); }
+    function showLoading(msg = 'Memproses...') { openPopup({ type: 'loading', title: 'Mohon Tunggu', message: msg }); }
+
+    function showView(viewName) {
+      ['landing', 'login', 'admin', 'gtk'].forEach(v => document.getElementById('view-' + v).classList.add('hidden-view'));
+      document.getElementById('view-' + viewName).classList.remove('hidden-view');
+    }
+
+    function toggleNIP(selectId, wrapId) {
+      const val = String(document.getElementById(selectId).value || '').trim().toUpperCase();
+      document.getElementById(wrapId).classList.toggle('hidden-view', !['PNS', 'PPPK', 'PPPK PW', 'PPPK-PW'].includes(val));
+    }
+
+    function toggleKawin() {
+      const show = document.getElementById('bio-kawin').value === 'Kawin';
+      document.getElementById('wrap-pasangan-nama').classList.toggle('hidden-view', !show);
+      document.getElementById('wrap-pasangan-kerja').classList.toggle('hidden-view', !show);
+    }
+
+    function readFileAsBase64(inputId) {
+      return new Promise((resolve, reject) => {
+        const file = document.getElementById(inputId).files[0];
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject('Gagal membaca file!');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem(SESSION_KEY);
+      if (saved) {
+        try {
+          currentUser = JSON.parse(saved);
+          const lastTab = localStorage.getItem(TAB_KEY);
+          if (currentUser.role === 'admin') {
+            showView('admin');
+            switchAdminTab(lastTab || 'dashboard');
+            loadAdminDashboard();
+          } else {
+            showView('gtk');
+            switchGTKTab(lastTab || 'biodata');
+            loadGTKPanel();
+          }
+        } catch (e) { localStorage.removeItem(SESSION_KEY); }
+      }
+    });
+
+    function handleLogin(e) {
+      e.preventDefault();
+      showLoading('Memverifikasi akun...');
+      google.script.run.withSuccessHandler(res => {
+        closePopup();
+        if (!res.success) return openPopup({ type: 'error', title: 'Login Gagal', message: res.message });
+        currentUser = res.user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        if (currentUser.role === 'admin') {
+          showView('admin');
+          switchAdminTab('dashboard');
+          loadAdminDashboard();
+        } else {
+          showView('gtk');
+          switchGTKTab('biodata');
+          loadGTKPanel();
+        }
+      }).loginUser(document.getElementById('login-username').value, document.getElementById('login-password').value);
+    }
+
+    function logout() {
+      openPopup({
+        type: 'warning', title: 'Keluar Sistem?', message: 'Anda akan keluar dari akun SIPANDAKU.',
+        showCancel: true, confirmText: 'Ya, Keluar',
+        onConfirm: () => {
+          currentUser = null;
+          cachedGTKData = null;
+          localStorage.removeItem(SESSION_KEY);
+          localStorage.removeItem(TAB_KEY);
+          document.getElementById('login-password').value = '';
+          showView('landing');
+        }
+      });
+    }
+
+    // ---- ADMIN FUNCTIONS ----
+    function switchAdminTab(tab) {
+      localStorage.setItem(TAB_KEY, tab);
+      document.getElementById('adm-tab-dashboard').classList.toggle('hidden-view', tab !== 'dashboard');
+      document.getElementById('adm-tab-gtk').classList.toggle('hidden-view', tab !== 'gtk');
+      document.getElementById('btn-adm-dashboard').className = tab === 'dashboard'
+        ? 'w-full text-left px-4 py-2.5 rounded-xl bg-brand-orange text-white font-medium text-sm flex items-center gap-3 whitespace-nowrap'
+        : 'w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium text-sm flex items-center gap-3 whitespace-nowrap';
+      document.getElementById('btn-adm-gtk').className = tab === 'gtk'
+        ? 'w-full text-left px-4 py-2.5 rounded-xl bg-brand-orange text-white font-medium text-sm flex items-center gap-3 whitespace-nowrap'
+        : 'w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium text-sm flex items-center gap-3 whitespace-nowrap';
+    }
+
+    function loadAdminDashboard() {
+      showLoading('Memuat dashboard...');
+      google.script.run.withSuccessHandler(data => {
+        closePopup();
+        cachedAdminGTK = data.gtkList;
+        document.getElementById('stat-total-gtk').innerText = data.totalGTK;
+        document.getElementById('stat-total-arsip').innerText = data.totalArsip;
+        document.getElementById('stat-avg-progress').innerText = data.avgProgress + '%';
+        document.getElementById('stat-avg-progress-bar').style.width = data.avgProgress + '%';
+
+        if (chartStatusInstance) chartStatusInstance.destroy();
+        chartStatusInstance = new Chart(document.getElementById('chartStatus'), {
+          type: 'doughnut',
+          data: { labels: Object.keys(data.statusCounts), datasets: [{ data: Object.values(data.statusCounts), backgroundColor: ['#0f4c81', '#f97316', '#38bdf8', '#94a3b8'] }] }
+        });
+
+        if (chartArsipInstance) chartArsipInstance.destroy();
+        chartArsipInstance = new Chart(document.getElementById('chartArsip'), {
+          type: 'bar',
+          data: { labels: Object.keys(data.arsipCounts), datasets: [{ label: 'Jumlah Dokumen', data: Object.values(data.arsipCounts), backgroundColor: '#0f4c81', borderRadius: 6 }] }
+        });
+
+        document.getElementById('admin-gtk-tbody').innerHTML = data.gtkList.map(g => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-semibold">${g.nama}</td>
+            <td class="px-4 py-3 text-xs"><div>U: <b>${g.username}</b></div><div>P: <b>${g.password}</b></div></td>
+            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-brand-blue">${g.statusKepegawaian}</span></td>
+            <td class="px-4 py-3">${g.nip || '-'}</td>
+            <td class="px-4 py-3 w-40">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden"><div class="bg-brand-orange h-2.5 rounded-full" style="width:${g.progress}%"></div></div>
+                <span class="text-xs font-bold">${g.progress}%</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+              <button onclick="viewDetailGTK('${g.username}')" title="Lihat Detail & Dokumen" class="bg-brand-blue hover:bg-brand-dark text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-eye"></i> Detail</button>
+              <button onclick="editAdminGTK('${g.username}')" title="Edit" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteAdminGTK('${g.username}', '${g.nama}')" title="Hapus" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data GTK.</td></tr>';
+      }).getAdminDashboard();
+    }
+
+    function viewDetailGTK(username) {
+      showLoading('Memuat detail & semua arsip GTK...');
+      google.script.run.withSuccessHandler(data => {
+        closePopup();
+        const b = data.bio || {};
+        document.getElementById('detail-gtk-name').innerText = b.Nama || username;
+        document.getElementById('detail-gtk-subtitle').innerText = `Status: ${b.Status_Kepegawaian || '-'} | NIP: ${b.NIP || '-'} | Progres Arsip: ${data.progress.percent}% (${data.progress.completed}/${data.progress.total})`;
+
+        const renderList = (title, items, rowFn) => `
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <div class="bg-slate-100 px-4 py-2 font-bold text-brand-blue text-xs uppercase flex justify-between">
+              <span>${title}</span><span class="text-slate-500">${items.length} File</span>
+            </div>
+            <div class="p-3">${items.length ? `<ul class="divide-y divide-slate-100">${items.map(rowFn).join('')}</ul>` : '<p class="text-xs text-slate-400 italic">Belum ada dokumen diunggah.</p>'}</div>
+          </div>`;
+
+        const html = `
+          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+            <div><span class="text-slate-500">NIK:</span> <b>${b.NIK || '-'}</b></div>
+            <div><span class="text-slate-500">Jenis Kelamin:</span> <b>${b.Jenis_Kelamin || '-'}</b></div>
+            <div><span class="text-slate-500">TTL:</span> <b>${b.Tempat_Lahir || '-'}, ${b.Tanggal_Lahir || '-'}</b></div>
+            <div><span class="text-slate-500">Agama:</span> <b>${b.Agama || '-'}</b></div>
+            <div><span class="text-slate-500">No. KK:</span> <b>${b.No_KK || '-'}</b></div>
+            <div><span class="text-slate-500">NPWP:</span> <b>${b.NPWP || '-'}</b></div>
+            <div><span class="text-slate-500">Status Kawin:</span> <b>${b.Status_Perkawinan || '-'}</b></div>
+            <div class="sm:col-span-2"><span class="text-slate-500">Alamat:</span> <b>${b.Alamat_Jalan || '-'} RT/RW ${b.RT_RW || '-'}, ${b.Desa || '-'}, ${b.Kecamatan || '-'}, ${b.Kabupaten || '-'}</b></div>
+            ${b.Status_Perkawinan === 'Kawin' ? `<div><span class="text-slate-500">Pasangan:</span> <b>${b.Nama_Pasangan || '-'} (${b.Pekerjaan_Pasangan || '-'})</b></div>` : ''}
+          </div>
+          <div class="space-y-4">
+            ${renderList('Ijazah', data.ijazah, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenjang}</b> - ${r.Satuan_Pendidikan} (${r.Tahun_Lulus})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+            ${renderList('SK Pengangkatan', data.skPengangkatan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenis_SK}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_SK})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+            ${renderList('SK Kepangkatan', data.skKepangkatan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Pangkat_Gol}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_Pangkat})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+            ${renderList('SK Berkala', data.skBerkala, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Pangkat_Gol}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_Berkala})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+            ${renderList('Kependudukan & NPWP', data.kependudukan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenis_Dokumen}</b> - ${r.File_Name}</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+            ${renderList('Pelatihan / Diklat', data.pelatihan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Nama_Pelatihan}</b> - ${r.Penyelenggara} (${r.Tahun}, ${r.Jumlah_JP} JP)</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+          </div>`;
+        document.getElementById('detail-gtk-content').innerHTML = html;
+        document.getElementById('modal-detail-gtk').classList.remove('hidden-view');
+      }).getGTKData(username);
+    }
+
+    function closeDetailGTKModal() { document.getElementById('modal-detail-gtk').classList.add('hidden-view'); }
+
+    function openAddGTKModal() {
+      document.getElementById('modal-gtk-title').innerText = 'Tambah Data Awal GTK';
+      document.getElementById('adm-is-edit').value = 'false';
+      document.getElementById('adm-in-user').readOnly = false;
+      ['adm-in-user', 'adm-in-pass', 'adm-in-nama', 'adm-in-nik', 'adm-in-nip'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('adm-in-status').value = 'PNS';
+      toggleNIP('adm-in-status', 'adm-wrap-nip');
+      document.getElementById('modal-add-gtk').classList.remove('hidden-view');
+    }
+
+    function editAdminGTK(username) {
+      const g = cachedAdminGTK.find(x => x.username === username); if (!g) return;
+      document.getElementById('modal-gtk-title').innerText = 'Edit Data GTK';
+      document.getElementById('adm-is-edit').value = 'true';
+      document.getElementById('adm-in-user').value = g.username; document.getElementById('adm-in-user').readOnly = true;
+      document.getElementById('adm-in-pass').value = g.password; document.getElementById('adm-in-nama').value = g.nama;
+      document.getElementById('adm-in-nik').value = g.nik; document.getElementById('adm-in-status').value = g.statusKepegawaian;
+      document.getElementById('adm-in-nip').value = g.nip || '';
+      toggleNIP('adm-in-status', 'adm-wrap-nip');
+      document.getElementById('modal-add-gtk').classList.remove('hidden-view');
+    }
+
+    function closeAddGTKModal() { document.getElementById('modal-add-gtk').classList.add('hidden-view'); }
+
+    function openImportGTKModal() {
+      document.getElementById('import-gtk-file').value = '';
+      document.getElementById('modal-import-gtk').classList.remove('hidden-view');
+    }
+
+    function closeImportGTKModal() { document.getElementById('modal-import-gtk').classList.add('hidden-view'); }
+
+    function downloadTemplateExcelGTK() {
+      const sample = [
+        { Username: 'budi123', Password: 'password123', Nama: 'Budi Santoso, S.Pd', NIK: '6201010101900001', Status_Kepegawaian: 'PNS', NIP: '199001012019031001' },
+        { Username: 'siti456', Password: 'password123', Nama: 'Siti Aminah, S.Pd', NIK: '6201010202950002', Status_Kepegawaian: 'Honorer', NIP: '' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(sample);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Template_GTK');
+      XLSX.writeFile(wb, 'Template_Import_GTK_SIPANDAKU.xlsx');
+    }
+
+    function submitImportExcelGTK(e) {
+      e.preventDefault();
+      const file = document.getElementById('import-gtk-file').files[0];
+      if (!file) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file Excel terlebih dahulu!' });
+
+      showLoading('Membaca file Excel & mengimport data...');
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+          if (!jsonRows.length) {
+            closePopup();
+            return openPopup({ type: 'warning', title: 'File Kosong', message: 'Tidak ada baris data yang ditemukan di file Excel.' });
+          }
+          const mapped = jsonRows.map(row => ({
+            username: row.Username ?? row.username ?? '',
+            password: row.Password ?? row.password ?? '',
+            nama: row.Nama ?? row.nama ?? '',
+            nik: row.NIK ?? row.nik ?? '',
+            statusKepegawaian: row.Status_Kepegawaian ?? row.Status ?? row.status ?? 'Honorer',
+            nip: row.NIP ?? row.nip ?? ''
+          }));
+          google.script.run.withSuccessHandler(res => {
+            closePopup();
+            if (!res.success) return openPopup({ type: 'error', title: 'Gagal Import', message: res.message });
+            openPopup({ type: 'success', title: 'Import Selesai', message: res.message });
+            closeImportGTKModal();
+            loadAdminDashboard();
+          }).importGTKBatch(mapped);
+        } catch (err) {
+          closePopup();
+          openPopup({ type: 'error', title: 'Format Tidak Valid', message: 'Gagal membaca file Excel: ' + err.message });
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function submitAddOrEditGTK(e) {
+      e.preventDefault();
+      const isEdit = document.getElementById('adm-is-edit').value === 'true';
+      showLoading(isEdit ? 'Memperbarui GTK...' : 'Menyimpan GTK...');
+      const payload = {
+        username: document.getElementById('adm-in-user').value, password: document.getElementById('adm-in-pass').value,
+        nama: document.getElementById('adm-in-nama').value, nik: document.getElementById('adm-in-nik').value,
+        statusKepegawaian: document.getElementById('adm-in-status').value, nip: document.getElementById('adm-in-nip').value
+      };
+      google.script.run.withSuccessHandler(res => {
+        closePopup();
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        closeAddGTKModal();
+        loadAdminDashboard();
+      })[isEdit ? 'updateGTKByAdmin' : 'addInitialGTK'](payload);
+    }
+
+    function deleteAdminGTK(username, nama) {
+      openPopup({
+        type: 'warning', title: `Hapus ${nama}?`, message: 'Seluruh data dan arsip GTK ini akan dihapus dari sheet.',
+        showCancel: true, confirmText: 'Ya, Hapus',
+        onConfirm: () => {
+          showLoading('Menghapus...');
+          google.script.run.withSuccessHandler(res => {
+            openPopup({ type: 'success', title: 'Terhapus', message: res.message });
+            loadAdminDashboard();
+          }).deleteGTKByAdmin(username);
+        }
+      });
+    }
+
+    // ---- GTK FUNCTIONS ----
+    function switchGTKTab(tab) {
+      const currentStatus = (cachedGTKData && cachedGTKData.bio && cachedGTKData.bio.Status_Kepegawaian)
+        || (currentUser && currentUser.statusKepegawaian)
+        || 'Honorer';
+      const isASN = applyStatusVisibility(currentStatus);
+
+      if (!isASN && (tab === 'sk-kepangkatan' || tab === 'sk-berkala')) {
+        tab = 'biodata';
+      }
+
+      localStorage.setItem(TAB_KEY, tab);
+      ['biodata', 'ijazah', 'sk-pengangkatan', 'sk-kepangkatan', 'sk-berkala', 'kependudukan', 'pelatihan', 'password'].forEach(t => {
+        document.getElementById('gtk-tab-' + t).classList.toggle('hidden-view', t !== tab);
+        const btn = document.getElementById('nav-gtk-' + t);
+        if (btn) {
+          const isHidden = (!isASN && (t === 'sk-kepangkatan' || t === 'sk-berkala')) ? ' hidden-view' : '';
+          btn.className = (t === tab
+            ? 'gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl bg-brand-orange text-white font-medium flex items-center gap-3 whitespace-nowrap'
+            : 'gtk-nav-btn w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium flex items-center gap-3 whitespace-nowrap') + isHidden;
+        }
+      });
+    }
+
+    function loadGTKPanel() {
+      showLoading('Memuat data Anda...');
+      google.script.run.withSuccessHandler(data => {
+        closePopup();
+        cachedGTKData = data;
+        const b = data.bio;
+        const userStatus = b.Status_Kepegawaian || currentUser.statusKepegawaian || 'Honorer';
+        const isASN = applyStatusVisibility(userStatus);
+
+        populatePangkatSelect(userStatus);
+
+        document.getElementById('gtk-sidebar-name').innerText = b.Nama || currentUser.nama;
+        document.getElementById('gtk-sidebar-status').innerText = userStatus;
+        document.getElementById('gtk-progress-pct').innerText = data.progress.percent + '%';
+        document.getElementById('gtk-progress-bar').style.width = data.progress.percent + '%';
+        document.getElementById('gtk-progress-text').innerText = `${data.progress.completed} dari ${data.progress.total} komponen telah lengkap.`;
+
+        if (!isASN) {
+          const activeTab = localStorage.getItem(TAB_KEY);
+          if (activeTab === 'sk-kepangkatan' || activeTab === 'sk-berkala') switchGTKTab('biodata');
+        }
+
+        document.getElementById('bio-nama').value = b.Nama || currentUser.nama;
+        document.getElementById('bio-nik').value = b.NIK || currentUser.nik;
+        document.getElementById('bio-jk').value = b.Jenis_Kelamin || 'Laki-laki';
+        document.getElementById('bio-tmp-lahir').value = b.Tempat_Lahir || '';
+        document.getElementById('bio-tgl-lahir').value = b.Tanggal_Lahir || '';
+        document.getElementById('bio-alamat').value = b.Alamat_Jalan || '';
+        document.getElementById('bio-rtrw').value = b.RT_RW || '';
+        document.getElementById('bio-desa').value = b.Desa || '';
+        document.getElementById('bio-kecamatan').value = b.Kecamatan || '';
+        document.getElementById('bio-kabupaten').value = b.Kabupaten || '';
+        document.getElementById('bio-provinsi').value = b.Provinsi || '';
+        document.getElementById('bio-kk').value = b.No_KK || '';
+        document.getElementById('bio-agama').value = b.Agama || 'Islam';
+        document.getElementById('bio-npwp').value = b.NPWP || '';
+        document.getElementById('bio-kawin').value = b.Status_Perkawinan || 'Belum Kawin';
+        document.getElementById('bio-pasangan-nama').value = b.Nama_Pasangan || '';
+        document.getElementById('bio-pasangan-kerja').value = b.Pekerjaan_Pasangan || '';
+        document.getElementById('bio-status').value = userStatus;
+        document.getElementById('bio-nip').value = b.NIP || '';
+        toggleKawin(); toggleNIP('bio-status', 'bio-wrap-nip');
+
+        const btnAksi = (sheet, id, editFn) => `
+          <td class="p-3 text-center whitespace-nowrap space-x-1">
+            <button onclick="${editFn}('${id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteArsip('${sheet}', '${id}')" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+          </td>`;
+
+        document.getElementById('tbody-ijazah').innerHTML = data.ijazah.map(r => `<tr><td class="p-3 font-semibold">${r.Jenjang}</td><td class="p-3">${r.Satuan_Pendidikan}</td><td class="p-3">${r.Tahun_Lulus}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Ijazah', r.ID, 'editIjazah')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+        document.getElementById('tbody-skpeng').innerHTML = data.skPengangkatan.map(r => `<tr><td class="p-3 font-semibold">${r.Jenis_SK}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_SK}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Pengangkatan', r.ID, 'editSKPeng')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+        document.getElementById('tbody-skpang').innerHTML = data.skKepangkatan.map(r => `<tr><td class="p-3 font-semibold">${r.Pangkat_Gol}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_Pangkat}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Kepangkatan', r.ID, 'editSKPang')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+        document.getElementById('tbody-skberk').innerHTML = data.skBerkala.map(r => `<tr><td class="p-3 font-semibold">${r.Pangkat_Gol}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_Berkala}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Berkala', r.ID, 'editSKBerk')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+        document.getElementById('tbody-kep').innerHTML = data.kependudukan.map(r => `<tr><td class="p-3 font-semibold">${r.Jenis_Dokumen}</td><td class="p-3">${r.File_Name}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Kependudukan', r.ID, 'editKep')}</tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+        document.getElementById('tbody-pel').innerHTML = data.pelatihan.map(r => `<tr><td class="p-3 font-semibold">${r.Nama_Pelatihan}</td><td class="p-3">${r.Penyelenggara}</td><td class="p-3">${r.Tahun} (${r.Jumlah_JP} JP)</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Pelatihan', r.ID, 'editPelatihan')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+      }).getGTKData(currentUser.username);
+    }
+
+    function resetArsipForm(prefix) {
+      document.getElementById('form-' + prefix).reset();
+      const mapId = { ijazah: 'ijz-id', skpeng: 'skpeng-id', skpang: 'skpang-id', skberk: 'skberk-id', kep: 'kep-id', pelatihan: 'pel-id' };
+      document.getElementById(mapId[prefix]).value = '';
+    }
+
+    function deleteArsip(sheetName, id) {
+      openPopup({
+        type: 'warning', title: 'Hapus arsip ini?', message: 'Data akan dihapus dari daftar arsip Anda.',
+        showCancel: true, confirmText: 'Ya, Hapus',
+        onConfirm: () => {
+          showLoading('Menghapus...');
+          google.script.run.withSuccessHandler(res => {
+            openPopup({ type: 'success', title: 'Terhapus', message: res.message });
+            loadGTKPanel();
+          }).deleteArsipItem(sheetName, id);
+        }
+      });
+    }
+
+    function editIjazah(id) { const r = cachedGTKData.ijazah.find(x => x.ID === id); if (!r) return; document.getElementById('ijz-id').value = r.ID; document.getElementById('ijz-old-name').value = r.File_Name; document.getElementById('ijz-old-url').value = r.File_URL; document.getElementById('ijz-jenjang').value = r.Jenjang; document.getElementById('ijz-satuan').value = r.Satuan_Pendidikan; document.getElementById('ijz-fakultas').value = r.Fakultas; document.getElementById('ijz-masuk').value = r.Tahun_Masuk; document.getElementById('ijz-lulus').value = r.Tahun_Lulus; document.getElementById('ijz-nis').value = r.NIS_NIM; document.getElementById('ijz-gelar').value = r.Gelar_Akademik; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function editSKPeng(id) { const r = cachedGTKData.skPengangkatan.find(x => x.ID === id); if (!r) return; document.getElementById('skpeng-id').value = r.ID; document.getElementById('skpeng-old-name').value = r.File_Name; document.getElementById('skpeng-old-url').value = r.File_URL; document.getElementById('skpeng-jenis').value = r.Jenis_SK; document.getElementById('skpeng-nomor').value = r.Nomor_SK; document.getElementById('skpeng-tgl').value = r.Tanggal_SK; document.getElementById('skpeng-tmt').value = r.TMT_SK; document.getElementById('skpeng-pejabat').value = r.Pejabat_Pengangkat; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function editSKPang(id) { const r = cachedGTKData.skKepangkatan.find(x => x.ID === id); if (!r) return; document.getElementById('skpang-id').value = r.ID; document.getElementById('skpang-old-name').value = r.File_Name; document.getElementById('skpang-old-url').value = r.File_URL; document.getElementById('skpang-gol').value = r.Pangkat_Gol; document.getElementById('skpang-nomor').value = r.Nomor_SK; document.getElementById('skpang-tgl').value = r.Tanggal_SK; document.getElementById('skpang-tmt').value = r.TMT_Pangkat; document.getElementById('skpang-thn').value = r.Masa_Kerja_Tahun; document.getElementById('skpang-bln').value = r.Masa_Kerja_Bulan; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function editSKBerk(id) { const r = cachedGTKData.skBerkala.find(x => x.ID === id); if (!r) return; document.getElementById('skberk-id').value = r.ID; document.getElementById('skberk-old-name').value = r.File_Name; document.getElementById('skberk-old-url').value = r.File_URL; document.getElementById('skberk-gol').value = r.Pangkat_Gol; document.getElementById('skberk-nomor').value = r.Nomor_SK; document.getElementById('skberk-tgl').value = r.Tanggal_SK; document.getElementById('skberk-tmt').value = r.TMT_Berkala; document.getElementById('skberk-thn').value = r.Masa_Kerja_Tahun; document.getElementById('skberk-bln').value = r.Masa_Kerja_Bulan; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function editKep(id) { const r = cachedGTKData.kependudukan.find(x => x.ID === id); if (!r) return; document.getElementById('kep-id').value = r.ID; document.getElementById('kep-old-name').value = r.File_Name; document.getElementById('kep-old-url').value = r.File_URL; document.getElementById('kep-jenis').value = r.Jenis_Dokumen; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function editPelatihan(id) { const r = cachedGTKData.pelatihan.find(x => x.ID === id); if (!r) return; document.getElementById('pel-id').value = r.ID; document.getElementById('pel-old-name').value = r.File_Name; document.getElementById('pel-old-url').value = r.File_URL; document.getElementById('pel-nama').value = r.Nama_Pelatihan; document.getElementById('pel-penyelenggara').value = r.Penyelenggara; document.getElementById('pel-tahun').value = r.Tahun; document.getElementById('pel-jp').value = r.Jumlah_JP; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function submitBiodata(e) {
+      e.preventDefault(); showLoading('Menyimpan biodata...');
+      const newStatus = document.getElementById('bio-status').value;
+      google.script.run.withSuccessHandler(res => {
+        currentUser.statusKepegawaian = newStatus;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        loadGTKPanel();
+      }).saveGTKBiodata({
+        username: currentUser.username, nama: document.getElementById('bio-nama').value, nik: document.getElementById('bio-nik').value,
+        jenisKelamin: document.getElementById('bio-jk').value, tempatLahir: document.getElementById('bio-tmp-lahir').value, tanggalLahir: document.getElementById('bio-tgl-lahir').value,
+        alamatJalan: document.getElementById('bio-alamat').value, rtRw: document.getElementById('bio-rtrw').value, desa: document.getElementById('bio-desa').value,
+        kecamatan: document.getElementById('bio-kecamatan').value, kabupaten: document.getElementById('bio-kabupaten').value, provinsi: document.getElementById('bio-provinsi').value,
+        noKK: document.getElementById('bio-kk').value, agama: document.getElementById('bio-agama').value, npwp: document.getElementById('bio-npwp').value,
+        statusPerkawinan: document.getElementById('bio-kawin').value, namaPasangan: document.getElementById('bio-pasangan-nama').value, pekerjaanPasangan: document.getElementById('bio-pasangan-kerja').value,
+        statusKepegawaian: newStatus, nip: document.getElementById('bio-nip').value
+      });
+    }
+
+    function submitChangePassword(e) {
+      e.preventDefault();
+      const oldP = document.getElementById('pwd-old').value;
+      const newP = document.getElementById('pwd-new').value;
+      const confP = document.getElementById('pwd-confirm').value;
+      if (newP !== confP) return openPopup({ type: 'warning', title: 'Tidak Cocok', message: 'Konfirmasi password baru tidak sama!' });
+      showLoading('Memperbarui password...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        e.target.reset();
+      }).changePassword(currentUser.username, oldP, newP);
+    }
+
+    async function submitIjazah(e) {
+      e.preventDefault(); const id = document.getElementById('ijz-id').value; const fileData = await readFileAsBase64('ijz-file');
+      if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+      showLoading('Mengunggah Ijazah...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('ijazah'); loadGTKPanel();
+      }).saveIjazah({ id, existingFileName: document.getElementById('ijz-old-name').value, existingFileUrl: document.getElementById('ijz-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenjang: document.getElementById('ijz-jenjang').value, satuanPendidikan: document.getElementById('ijz-satuan').value, fakultas: document.getElementById('ijz-fakultas').value, tahunMasuk: document.getElementById('ijz-masuk').value, tahunLulus: document.getElementById('ijz-lulus').value, nisNim: document.getElementById('ijz-nis').value, gelarAkademik: document.getElementById('ijz-gelar').value, fileData });
+    }
+
+    async function submitSKPengangkatan(e) {
+      e.preventDefault(); const id = document.getElementById('skpeng-id').value; const fileData = await readFileAsBase64('skpeng-file');
+      if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+      showLoading('Mengunggah SK Pengangkatan...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpeng'); loadGTKPanel();
+      }).saveSKPengangkatan({ id, existingFileName: document.getElementById('skpeng-old-name').value, existingFileUrl: document.getElementById('skpeng-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisSK: document.getElementById('skpeng-jenis').value, nomorSK: document.getElementById('skpeng-nomor').value, tanggalSK: document.getElementById('skpeng-tgl').value, tmtSK: document.getElementById('skpeng-tmt').value, pejabatPengangkat: document.getElementById('skpeng-pejabat').value, fileData });
+    }
+
+    async function submitSKKepangkatan(e) {
+      e.preventDefault(); const id = document.getElementById('skpang-id').value; const fileData = await readFileAsBase64('skpang-file');
+      if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+      showLoading('Mengunggah SK Kepangkatan...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpang'); loadGTKPanel();
+      }).saveSKKepangkatan({ id, existingFileName: document.getElementById('skpang-old-name').value, existingFileUrl: document.getElementById('skpang-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skpang-gol').value, nomorSK: document.getElementById('skpang-nomor').value, tanggalSK: document.getElementById('skpang-tgl').value, tmtPangkat: document.getElementById('skpang-tmt').value, masaKerjaTahun: document.getElementById('skpang-thn').value, masaKerjaBulan: document.getElementById('skpang-bln').value, fileData });
+    }
+
+    async function submitSKBerkala(e) {
+      e.preventDefault(); const id = document.getElementById('skberk-id').value; const fileData = await readFileAsBase64('skberk-file');
+      if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+      showLoading('Mengunggah SK Berkala...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skberk'); loadGTKPanel();
+      }).saveSKBerkala({ id, existingFileName: document.getElementById('skberk-old-name').value, existingFileUrl: document.getElementById('skberk-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skberk-gol').value, nomorSK: document.getElementById('skberk-nomor').value, tanggalSK: document.getElementById('skberk-tgl').value, tmtBerkala: document.getElementById('skberk-tmt').value, masaKerjaTahun: document.getElementById('skberk-thn').value, masaKerjaBulan: document.getElementById('skberk-bln').value, fileData });
+    }
+
+    async function submitKependudukan(e) {
+      e.preventDefault(); const id = document.getElementById('kep-id').value; const fileData = await readFileAsBase64('kep-file');
+      if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+      showLoading('Mengunggah Dokumen Kependudukan...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('kep'); loadGTKPanel();
+      }).saveKependudukan({ id, existingFileName: document.getElementById('kep-old-name').value, existingFileUrl: document.getElementById('kep-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisDokumen: document.getElementById('kep-jenis').value, fileData });
+    }
+
+    async function submitPelatihan(e) {
+      e.preventDefault(); const id = document.getElementById('pel-id').value; const fileData = await readFileAsBase64('pel-file');
+      if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file sertifikat PDF terlebih dahulu!' });
+      showLoading('Mengunggah Sertifikat Pelatihan...');
+      google.script.run.withSuccessHandler(res => {
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('pelatihan'); loadGTKPanel();
+      }).savePelatihan({ id, existingFileName: document.getElementById('pel-old-name').value, existingFileUrl: document.getElementById('pel-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, namaPelatihan: document.getElementById('pel-nama').value, penyelenggara: document.getElementById('pel-penyelenggara').value, tahun: document.getElementById('pel-tahun').value, jumlahJP: document.getElementById('pel-jp').value, fileData });
+    }
+  </script>
+</body>
+</html>
