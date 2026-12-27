@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SIPANDAKU - SMA Negeri 2 Kumai</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -524,6 +525,22 @@
 
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT ANDA
+    const API_URL = 'TEMPEL_URL_WEB_APP_ANDA_DI_SINI';
+
+    async function callAPI(action, payload = {}) {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action, payload })
+        });
+        return await res.json();
+      } catch (err) {
+        return { success: false, message: 'Gagal terhubung ke server: ' + err.message };
+      }
+    }
+
     const SESSION_KEY = 'sipandaku_session_v1';
     const TAB_KEY = 'sipandaku_last_tab_v1';
 
@@ -653,24 +670,26 @@
       }
     });
 
-    function handleLogin(e) {
+    async function handleLogin(e) {
       e.preventDefault();
       showLoading('Memverifikasi akun...');
-      google.script.run.withSuccessHandler(res => {
-        closePopup();
-        if (!res.success) return openPopup({ type: 'error', title: 'Login Gagal', message: res.message });
-        currentUser = res.user;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        if (currentUser.role === 'admin') {
-          showView('admin');
-          switchAdminTab('dashboard');
-          loadAdminDashboard();
-        } else {
-          showView('gtk');
-          switchGTKTab('biodata');
-          loadGTKPanel();
-        }
-      }).loginUser(document.getElementById('login-username').value, document.getElementById('login-password').value);
+      const res = await callAPI('loginUser', {
+        username: document.getElementById('login-username').value,
+        password: document.getElementById('login-password').value
+      });
+      closePopup();
+      if (!res.success) return openPopup({ type: 'error', title: 'Login Gagal', message: res.message });
+      currentUser = res.user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      if (currentUser.role === 'admin') {
+        showView('admin');
+        switchAdminTab('dashboard');
+        loadAdminDashboard();
+      } else {
+        showView('gtk');
+        switchGTKTab('biodata');
+        loadGTKPanel();
+      }
     }
 
     function logout() {
@@ -701,89 +720,91 @@
         : 'w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10 text-blue-100 font-medium text-sm flex items-center gap-3 whitespace-nowrap';
     }
 
-    function loadAdminDashboard() {
+    async function loadAdminDashboard() {
       showLoading('Memuat dashboard...');
-      google.script.run.withSuccessHandler(data => {
-        closePopup();
-        cachedAdminGTK = data.gtkList;
-        document.getElementById('stat-total-gtk').innerText = data.totalGTK;
-        document.getElementById('stat-total-arsip').innerText = data.totalArsip;
-        document.getElementById('stat-avg-progress').innerText = data.avgProgress + '%';
-        document.getElementById('stat-avg-progress-bar').style.width = data.avgProgress + '%';
+      const data = await callAPI('getAdminDashboard');
+      closePopup();
+      if (data.success === false) return openPopup({ type: 'error', title: 'Gagal', message: data.message });
 
-        if (chartStatusInstance) chartStatusInstance.destroy();
-        chartStatusInstance = new Chart(document.getElementById('chartStatus'), {
-          type: 'doughnut',
-          data: { labels: Object.keys(data.statusCounts), datasets: [{ data: Object.values(data.statusCounts), backgroundColor: ['#0f4c81', '#f97316', '#38bdf8', '#94a3b8'] }] }
-        });
+      cachedAdminGTK = data.gtkList;
+      document.getElementById('stat-total-gtk').innerText = data.totalGTK;
+      document.getElementById('stat-total-arsip').innerText = data.totalArsip;
+      document.getElementById('stat-avg-progress').innerText = data.avgProgress + '%';
+      document.getElementById('stat-avg-progress-bar').style.width = data.avgProgress + '%';
 
-        if (chartArsipInstance) chartArsipInstance.destroy();
-        chartArsipInstance = new Chart(document.getElementById('chartArsip'), {
-          type: 'bar',
-          data: { labels: Object.keys(data.arsipCounts), datasets: [{ label: 'Jumlah Dokumen', data: Object.values(data.arsipCounts), backgroundColor: '#0f4c81', borderRadius: 6 }] }
-        });
+      if (chartStatusInstance) chartStatusInstance.destroy();
+      chartStatusInstance = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: { labels: Object.keys(data.statusCounts), datasets: [{ data: Object.values(data.statusCounts), backgroundColor: ['#0f4c81', '#f97316', '#38bdf8', '#94a3b8'] }] }
+      });
 
-        document.getElementById('admin-gtk-tbody').innerHTML = data.gtkList.map(g => `
-          <tr class="hover:bg-slate-50">
-            <td class="px-4 py-3 font-semibold">${g.nama}</td>
-            <td class="px-4 py-3 text-xs"><div>U: <b>${g.username}</b></div><div>P: <b>${g.password}</b></div></td>
-            <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-brand-blue">${g.statusKepegawaian}</span></td>
-            <td class="px-4 py-3">${g.nip || '-'}</td>
-            <td class="px-4 py-3 w-40">
-              <div class="flex items-center gap-2">
-                <div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden"><div class="bg-brand-orange h-2.5 rounded-full" style="width:${g.progress}%"></div></div>
-                <span class="text-xs font-bold">${g.progress}%</span>
-              </div>
-            </td>
-            <td class="px-4 py-3 text-center whitespace-nowrap space-x-1">
-              <button onclick="viewDetailGTK('${g.username}')" title="Lihat Detail & Dokumen" class="bg-brand-blue hover:bg-brand-dark text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-eye"></i> Detail</button>
-              <button onclick="editAdminGTK('${g.username}')" title="Edit" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
-              <button onclick="deleteAdminGTK('${g.username}', '${g.nama}')" title="Hapus" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
-            </td>
-          </tr>
-        `).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data GTK.</td></tr>';
-      }).getAdminDashboard();
+      if (chartArsipInstance) chartArsipInstance.destroy();
+      chartArsipInstance = new Chart(document.getElementById('chartArsip'), {
+        type: 'bar',
+        data: { labels: Object.keys(data.arsipCounts), datasets: [{ label: 'Jumlah Dokumen', data: Object.values(data.arsipCounts), backgroundColor: '#0f4c81', borderRadius: 6 }] }
+      });
+
+      document.getElementById('admin-gtk-tbody').innerHTML = data.gtkList.map(g => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-semibold">${g.nama}</td>
+          <td class="px-4 py-3 text-xs"><div>U: <b>${g.username}</b></div><div>P: <b>${g.password}</b></div></td>
+          <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 text-brand-blue">${g.statusKepegawaian}</span></td>
+          <td class="px-4 py-3">${g.nip || '-'}</td>
+          <td class="px-4 py-3 w-40">
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-slate-200 rounded-full h-2.5 overflow-hidden"><div class="bg-brand-orange h-2.5 rounded-full" style="width:${g.progress}%"></div></div>
+              <span class="text-xs font-bold">${g.progress}%</span>
+            </div>
+          </td>
+          <td class="px-4 py-3 text-center whitespace-nowrap space-x-1">
+            <button onclick="viewDetailGTK('${g.username}')" title="Lihat Detail & Dokumen" class="bg-brand-blue hover:bg-brand-dark text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-eye"></i> Detail</button>
+            <button onclick="editAdminGTK('${g.username}')" title="Edit" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteAdminGTK('${g.username}', '${g.nama}')" title="Hapus" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada data GTK.</td></tr>';
     }
 
-    function viewDetailGTK(username) {
+    async function viewDetailGTK(username) {
       showLoading('Memuat detail & semua arsip GTK...');
-      google.script.run.withSuccessHandler(data => {
-        closePopup();
-        const b = data.bio || {};
-        document.getElementById('detail-gtk-name').innerText = b.Nama || username;
-        document.getElementById('detail-gtk-subtitle').innerText = `Status: ${b.Status_Kepegawaian || '-'} | NIP: ${b.NIP || '-'} | Progres Arsip: ${data.progress.percent}% (${data.progress.completed}/${data.progress.total})`;
+      const data = await callAPI('getGTKData', { username });
+      closePopup();
+      if (data.success === false) return openPopup({ type: 'error', title: 'Gagal', message: data.message });
 
-        const renderList = (title, items, rowFn) => `
-          <div class="border border-slate-200 rounded-xl overflow-hidden">
-            <div class="bg-slate-100 px-4 py-2 font-bold text-brand-blue text-xs uppercase flex justify-between">
-              <span>${title}</span><span class="text-slate-500">${items.length} File</span>
-            </div>
-            <div class="p-3">${items.length ? `<ul class="divide-y divide-slate-100">${items.map(rowFn).join('')}</ul>` : '<p class="text-xs text-slate-400 italic">Belum ada dokumen diunggah.</p>'}</div>
-          </div>`;
+      const b = data.bio || {};
+      document.getElementById('detail-gtk-name').innerText = b.Nama || username;
+      document.getElementById('detail-gtk-subtitle').innerText = `Status: ${b.Status_Kepegawaian || '-'} | NIP: ${b.NIP || '-'} | Progres Arsip: ${data.progress.percent}% (${data.progress.completed}/${data.progress.total})`;
 
-        const html = `
-          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-            <div><span class="text-slate-500">NIK:</span> <b>${b.NIK || '-'}</b></div>
-            <div><span class="text-slate-500">Jenis Kelamin:</span> <b>${b.Jenis_Kelamin || '-'}</b></div>
-            <div><span class="text-slate-500">TTL:</span> <b>${b.Tempat_Lahir || '-'}, ${b.Tanggal_Lahir || '-'}</b></div>
-            <div><span class="text-slate-500">Agama:</span> <b>${b.Agama || '-'}</b></div>
-            <div><span class="text-slate-500">No. KK:</span> <b>${b.No_KK || '-'}</b></div>
-            <div><span class="text-slate-500">NPWP:</span> <b>${b.NPWP || '-'}</b></div>
-            <div><span class="text-slate-500">Status Kawin:</span> <b>${b.Status_Perkawinan || '-'}</b></div>
-            <div class="sm:col-span-2"><span class="text-slate-500">Alamat:</span> <b>${b.Alamat_Jalan || '-'} RT/RW ${b.RT_RW || '-'}, ${b.Desa || '-'}, ${b.Kecamatan || '-'}, ${b.Kabupaten || '-'}</b></div>
-            ${b.Status_Perkawinan === 'Kawin' ? `<div><span class="text-slate-500">Pasangan:</span> <b>${b.Nama_Pasangan || '-'} (${b.Pekerjaan_Pasangan || '-'})</b></div>` : ''}
+      const renderList = (title, items, rowFn) => `
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2 font-bold text-brand-blue text-xs uppercase flex justify-between">
+            <span>${title}</span><span class="text-slate-500">${items.length} File</span>
           </div>
-          <div class="space-y-4">
-            ${renderList('Ijazah', data.ijazah, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenjang}</b> - ${r.Satuan_Pendidikan} (${r.Tahun_Lulus})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
-            ${renderList('SK Pengangkatan', data.skPengangkatan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenis_SK}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_SK})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
-            ${renderList('SK Kepangkatan', data.skKepangkatan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Pangkat_Gol}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_Pangkat})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
-            ${renderList('SK Berkala', data.skBerkala, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Pangkat_Gol}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_Berkala})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
-            ${renderList('Kependudukan & NPWP', data.kependudukan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenis_Dokumen}</b> - ${r.File_Name}</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
-            ${renderList('Pelatihan / Diklat', data.pelatihan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Nama_Pelatihan}</b> - ${r.Penyelenggara} (${r.Tahun}, ${r.Jumlah_JP} JP)</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
-          </div>`;
-        document.getElementById('detail-gtk-content').innerHTML = html;
-        document.getElementById('modal-detail-gtk').classList.remove('hidden-view');
-      }).getGTKData(username);
+          <div class="p-3">${items.length ? `<ul class="divide-y divide-slate-100">${items.map(rowFn).join('')}</ul>` : '<p class="text-xs text-slate-400 italic">Belum ada dokumen diunggah.</p>'}</div>
+        </div>`;
+
+      const html = `
+        <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+          <div><span class="text-slate-500">NIK:</span> <b>${b.NIK || '-'}</b></div>
+          <div><span class="text-slate-500">Jenis Kelamin:</span> <b>${b.Jenis_Kelamin || '-'}</b></div>
+          <div><span class="text-slate-500">TTL:</span> <b>${b.Tempat_Lahir || '-'}, ${b.Tanggal_Lahir || '-'}</b></div>
+          <div><span class="text-slate-500">Agama:</span> <b>${b.Agama || '-'}</b></div>
+          <div><span class="text-slate-500">No. KK:</span> <b>${b.No_KK || '-'}</b></div>
+          <div><span class="text-slate-500">NPWP:</span> <b>${b.NPWP || '-'}</b></div>
+          <div><span class="text-slate-500">Status Kawin:</span> <b>${b.Status_Perkawinan || '-'}</b></div>
+          <div class="sm:col-span-2"><span class="text-slate-500">Alamat:</span> <b>${b.Alamat_Jalan || '-'} RT/RW ${b.RT_RW || '-'}, ${b.Desa || '-'}, ${b.Kecamatan || '-'}, ${b.Kabupaten || '-'}</b></div>
+          ${b.Status_Perkawinan === 'Kawin' ? `<div><span class="text-slate-500">Pasangan:</span> <b>${b.Nama_Pasangan || '-'} (${b.Pekerjaan_Pasangan || '-'})</b></div>` : ''}
+        </div>
+        <div class="space-y-4">
+          ${renderList('Ijazah', data.ijazah, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenjang}</b> - ${r.Satuan_Pendidikan} (${r.Tahun_Lulus})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+          ${renderList('SK Pengangkatan', data.skPengangkatan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenis_SK}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_SK})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+          ${renderList('SK Kepangkatan', data.skKepangkatan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Pangkat_Gol}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_Pangkat})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+          ${renderList('SK Berkala', data.skBerkala, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Pangkat_Gol}</b> - No: ${r.Nomor_SK} (TMT: ${r.TMT_Berkala})</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+          ${renderList('Kependudukan & NPWP', data.kependudukan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Jenis_Dokumen}</b> - ${r.File_Name}</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+          ${renderList('Pelatihan / Diklat', data.pelatihan, r => `<li class="py-2 flex justify-between items-center gap-2"><div><b>${r.Nama_Pelatihan}</b> - ${r.Penyelenggara} (${r.Tahun}, ${r.Jumlah_JP} JP)</div><a href="${r.File_URL}" target="_blank" class="text-brand-blue hover:underline font-semibold text-xs whitespace-nowrap"><i class="fa-solid fa-file-pdf text-red-500 mr-1"></i>Buka PDF</a></li>`)}
+        </div>`;
+      document.getElementById('detail-gtk-content').innerHTML = html;
+      document.getElementById('modal-detail-gtk').classList.remove('hidden-view');
     }
 
     function closeDetailGTKModal() { document.getElementById('modal-detail-gtk').classList.add('hidden-view'); }
@@ -837,7 +858,7 @@
 
       showLoading('Membaca file Excel & mengimport data...');
       const reader = new FileReader();
-      reader.onload = function (evt) {
+      reader.onload = async function (evt) {
         try {
           const data = new Uint8Array(evt.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
@@ -855,13 +876,12 @@
             statusKepegawaian: row.Status_Kepegawaian ?? row.Status ?? row.status ?? 'Honorer',
             nip: row.NIP ?? row.nip ?? ''
           }));
-          google.script.run.withSuccessHandler(res => {
-            closePopup();
-            if (!res.success) return openPopup({ type: 'error', title: 'Gagal Import', message: res.message });
-            openPopup({ type: 'success', title: 'Import Selesai', message: res.message });
-            closeImportGTKModal();
-            loadAdminDashboard();
-          }).importGTKBatch(mapped);
+          const res = await callAPI('importGTKBatch', { rows: mapped });
+          closePopup();
+          if (!res.success) return openPopup({ type: 'error', title: 'Gagal Import', message: res.message });
+          openPopup({ type: 'success', title: 'Import Selesai', message: res.message });
+          closeImportGTKModal();
+          loadAdminDashboard();
         } catch (err) {
           closePopup();
           openPopup({ type: 'error', title: 'Format Tidak Valid', message: 'Gagal membaca file Excel: ' + err.message });
@@ -870,7 +890,7 @@
       reader.readAsArrayBuffer(file);
     }
 
-    function submitAddOrEditGTK(e) {
+    async function submitAddOrEditGTK(e) {
       e.preventDefault();
       const isEdit = document.getElementById('adm-is-edit').value === 'true';
       showLoading(isEdit ? 'Memperbarui GTK...' : 'Menyimpan GTK...');
@@ -879,25 +899,23 @@
         nama: document.getElementById('adm-in-nama').value, nik: document.getElementById('adm-in-nik').value,
         statusKepegawaian: document.getElementById('adm-in-status').value, nip: document.getElementById('adm-in-nip').value
       };
-      google.script.run.withSuccessHandler(res => {
-        closePopup();
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
-        closeAddGTKModal();
-        loadAdminDashboard();
-      })[isEdit ? 'updateGTKByAdmin' : 'addInitialGTK'](payload);
+      const res = await callAPI(isEdit ? 'updateGTKByAdmin' : 'addInitialGTK', payload);
+      closePopup();
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+      closeAddGTKModal();
+      loadAdminDashboard();
     }
 
     function deleteAdminGTK(username, nama) {
       openPopup({
         type: 'warning', title: `Hapus ${nama}?`, message: 'Seluruh data dan arsip GTK ini akan dihapus dari sheet.',
         showCancel: true, confirmText: 'Ya, Hapus',
-        onConfirm: () => {
+        onConfirm: async () => {
           showLoading('Menghapus...');
-          google.script.run.withSuccessHandler(res => {
-            openPopup({ type: 'success', title: 'Terhapus', message: res.message });
-            loadAdminDashboard();
-          }).deleteGTKByAdmin(username);
+          const res = await callAPI('deleteGTKByAdmin', { username });
+          openPopup({ type: 'success', title: 'Terhapus', message: res.message });
+          loadAdminDashboard();
         }
       });
     }
@@ -926,62 +944,63 @@
       });
     }
 
-    function loadGTKPanel() {
+    async function loadGTKPanel() {
       showLoading('Memuat data Anda...');
-      google.script.run.withSuccessHandler(data => {
-        closePopup();
-        cachedGTKData = data;
-        const b = data.bio;
-        const userStatus = b.Status_Kepegawaian || currentUser.statusKepegawaian || 'Honorer';
-        const isASN = applyStatusVisibility(userStatus);
+      const data = await callAPI('getGTKData', { username: currentUser.username });
+      closePopup();
+      if (data.success === false) return openPopup({ type: 'error', title: 'Gagal', message: data.message });
 
-        populatePangkatSelect(userStatus);
+      cachedGTKData = data;
+      const b = data.bio;
+      const userStatus = b.Status_Kepegawaian || currentUser.statusKepegawaian || 'Honorer';
+      const isASN = applyStatusVisibility(userStatus);
 
-        document.getElementById('gtk-sidebar-name').innerText = b.Nama || currentUser.nama;
-        document.getElementById('gtk-sidebar-status').innerText = userStatus;
-        document.getElementById('gtk-progress-pct').innerText = data.progress.percent + '%';
-        document.getElementById('gtk-progress-bar').style.width = data.progress.percent + '%';
-        document.getElementById('gtk-progress-text').innerText = `${data.progress.completed} dari ${data.progress.total} komponen telah lengkap.`;
+      populatePangkatSelect(userStatus);
 
-        if (!isASN) {
-          const activeTab = localStorage.getItem(TAB_KEY);
-          if (activeTab === 'sk-kepangkatan' || activeTab === 'sk-berkala') switchGTKTab('biodata');
-        }
+      document.getElementById('gtk-sidebar-name').innerText = b.Nama || currentUser.nama;
+      document.getElementById('gtk-sidebar-status').innerText = userStatus;
+      document.getElementById('gtk-progress-pct').innerText = data.progress.percent + '%';
+      document.getElementById('gtk-progress-bar').style.width = data.progress.percent + '%';
+      document.getElementById('gtk-progress-text').innerText = `${data.progress.completed} dari ${data.progress.total} komponen telah lengkap.`;
 
-        document.getElementById('bio-nama').value = b.Nama || currentUser.nama;
-        document.getElementById('bio-nik').value = b.NIK || currentUser.nik;
-        document.getElementById('bio-jk').value = b.Jenis_Kelamin || 'Laki-laki';
-        document.getElementById('bio-tmp-lahir').value = b.Tempat_Lahir || '';
-        document.getElementById('bio-tgl-lahir').value = b.Tanggal_Lahir || '';
-        document.getElementById('bio-alamat').value = b.Alamat_Jalan || '';
-        document.getElementById('bio-rtrw').value = b.RT_RW || '';
-        document.getElementById('bio-desa').value = b.Desa || '';
-        document.getElementById('bio-kecamatan').value = b.Kecamatan || '';
-        document.getElementById('bio-kabupaten').value = b.Kabupaten || '';
-        document.getElementById('bio-provinsi').value = b.Provinsi || '';
-        document.getElementById('bio-kk').value = b.No_KK || '';
-        document.getElementById('bio-agama').value = b.Agama || 'Islam';
-        document.getElementById('bio-npwp').value = b.NPWP || '';
-        document.getElementById('bio-kawin').value = b.Status_Perkawinan || 'Belum Kawin';
-        document.getElementById('bio-pasangan-nama').value = b.Nama_Pasangan || '';
-        document.getElementById('bio-pasangan-kerja').value = b.Pekerjaan_Pasangan || '';
-        document.getElementById('bio-status').value = userStatus;
-        document.getElementById('bio-nip').value = b.NIP || '';
-        toggleKawin(); toggleNIP('bio-status', 'bio-wrap-nip');
+      if (!isASN) {
+        const activeTab = localStorage.getItem(TAB_KEY);
+        if (activeTab === 'sk-kepangkatan' || activeTab === 'sk-berkala') switchGTKTab('biodata');
+      }
 
-        const btnAksi = (sheet, id, editFn) => `
-          <td class="p-3 text-center whitespace-nowrap space-x-1">
-            <button onclick="${editFn}('${id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteArsip('${sheet}', '${id}')" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
-          </td>`;
+      document.getElementById('bio-nama').value = b.Nama || currentUser.nama;
+      document.getElementById('bio-nik').value = b.NIK || currentUser.nik;
+      document.getElementById('bio-jk').value = b.Jenis_Kelamin || 'Laki-laki';
+      document.getElementById('bio-tmp-lahir').value = b.Tempat_Lahir || '';
+      document.getElementById('bio-tgl-lahir').value = b.Tanggal_Lahir || '';
+      document.getElementById('bio-alamat').value = b.Alamat_Jalan || '';
+      document.getElementById('bio-rtrw').value = b.RT_RW || '';
+      document.getElementById('bio-desa').value = b.Desa || '';
+      document.getElementById('bio-kecamatan').value = b.Kecamatan || '';
+      document.getElementById('bio-kabupaten').value = b.Kabupaten || '';
+      document.getElementById('bio-provinsi').value = b.Provinsi || '';
+      document.getElementById('bio-kk').value = b.No_KK || '';
+      document.getElementById('bio-agama').value = b.Agama || 'Islam';
+      document.getElementById('bio-npwp').value = b.NPWP || '';
+      document.getElementById('bio-kawin').value = b.Status_Perkawinan || 'Belum Kawin';
+      document.getElementById('bio-pasangan-nama').value = b.Nama_Pasangan || '';
+      document.getElementById('bio-pasangan-kerja').value = b.Pekerjaan_Pasangan || '';
+      document.getElementById('bio-status').value = userStatus;
+      document.getElementById('bio-nip').value = b.NIP || '';
+      toggleKawin(); toggleNIP('bio-status', 'bio-wrap-nip');
 
-        document.getElementById('tbody-ijazah').innerHTML = data.ijazah.map(r => `<tr><td class="p-3 font-semibold">${r.Jenjang}</td><td class="p-3">${r.Satuan_Pendidikan}</td><td class="p-3">${r.Tahun_Lulus}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Ijazah', r.ID, 'editIjazah')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
-        document.getElementById('tbody-skpeng').innerHTML = data.skPengangkatan.map(r => `<tr><td class="p-3 font-semibold">${r.Jenis_SK}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_SK}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Pengangkatan', r.ID, 'editSKPeng')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
-        document.getElementById('tbody-skpang').innerHTML = data.skKepangkatan.map(r => `<tr><td class="p-3 font-semibold">${r.Pangkat_Gol}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_Pangkat}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Kepangkatan', r.ID, 'editSKPang')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
-        document.getElementById('tbody-skberk').innerHTML = data.skBerkala.map(r => `<tr><td class="p-3 font-semibold">${r.Pangkat_Gol}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_Berkala}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Berkala', r.ID, 'editSKBerk')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
-        document.getElementById('tbody-kep').innerHTML = data.kependudukan.map(r => `<tr><td class="p-3 font-semibold">${r.Jenis_Dokumen}</td><td class="p-3">${r.File_Name}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Kependudukan', r.ID, 'editKep')}</tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
-        document.getElementById('tbody-pel').innerHTML = data.pelatihan.map(r => `<tr><td class="p-3 font-semibold">${r.Nama_Pelatihan}</td><td class="p-3">${r.Penyelenggara}</td><td class="p-3">${r.Tahun} (${r.Jumlah_JP} JP)</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Pelatihan', r.ID, 'editPelatihan')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
-      }).getGTKData(currentUser.username);
+      const btnAksi = (sheet, id, editFn) => `
+        <td class="p-3 text-center whitespace-nowrap space-x-1">
+          <button onclick="${editFn}('${id}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="deleteArsip('${sheet}', '${id}')" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+        </td>`;
+
+      document.getElementById('tbody-ijazah').innerHTML = data.ijazah.map(r => `<tr><td class="p-3 font-semibold">${r.Jenjang}</td><td class="p-3">${r.Satuan_Pendidikan}</td><td class="p-3">${r.Tahun_Lulus}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Ijazah', r.ID, 'editIjazah')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+      document.getElementById('tbody-skpeng').innerHTML = data.skPengangkatan.map(r => `<tr><td class="p-3 font-semibold">${r.Jenis_SK}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_SK}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Pengangkatan', r.ID, 'editSKPeng')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+      document.getElementById('tbody-skpang').innerHTML = data.skKepangkatan.map(r => `<tr><td class="p-3 font-semibold">${r.Pangkat_Gol}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_Pangkat}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Kepangkatan', r.ID, 'editSKPang')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+      document.getElementById('tbody-skberk').innerHTML = data.skBerkala.map(r => `<tr><td class="p-3 font-semibold">${r.Pangkat_Gol}</td><td class="p-3">${r.Nomor_SK}</td><td class="p-3">${r.TMT_Berkala}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_SK_Berkala', r.ID, 'editSKBerk')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+      document.getElementById('tbody-kep').innerHTML = data.kependudukan.map(r => `<tr><td class="p-3 font-semibold">${r.Jenis_Dokumen}</td><td class="p-3">${r.File_Name}</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Kependudukan', r.ID, 'editKep')}</tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
+      document.getElementById('tbody-pel').innerHTML = data.pelatihan.map(r => `<tr><td class="p-3 font-semibold">${r.Nama_Pelatihan}</td><td class="p-3">${r.Penyelenggara}</td><td class="p-3">${r.Tahun} (${r.Jumlah_JP} JP)</td><td class="p-3"><a href="${r.File_URL}" target="_blank" class="text-brand-blue underline font-semibold">Lihat PDF</a></td>${btnAksi('Arsip_Pelatihan', r.ID, 'editPelatihan')}</tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada file</td></tr>';
     }
 
     function resetArsipForm(prefix) {
@@ -994,12 +1013,11 @@
       openPopup({
         type: 'warning', title: 'Hapus arsip ini?', message: 'Data akan dihapus dari daftar arsip Anda.',
         showCancel: true, confirmText: 'Ya, Hapus',
-        onConfirm: () => {
+        onConfirm: async () => {
           showLoading('Menghapus...');
-          google.script.run.withSuccessHandler(res => {
-            openPopup({ type: 'success', title: 'Terhapus', message: res.message });
-            loadGTKPanel();
-          }).deleteArsipItem(sheetName, id);
+          const res = await callAPI('deleteArsipItem', { sheetName, id });
+          openPopup({ type: 'success', title: 'Terhapus', message: res.message });
+          loadGTKPanel();
         }
       });
     }
@@ -1011,15 +1029,10 @@
     function editKep(id) { const r = cachedGTKData.kependudukan.find(x => x.ID === id); if (!r) return; document.getElementById('kep-id').value = r.ID; document.getElementById('kep-old-name').value = r.File_Name; document.getElementById('kep-old-url').value = r.File_URL; document.getElementById('kep-jenis').value = r.Jenis_Dokumen; window.scrollTo({ top: 0, behavior: 'smooth' }); }
     function editPelatihan(id) { const r = cachedGTKData.pelatihan.find(x => x.ID === id); if (!r) return; document.getElementById('pel-id').value = r.ID; document.getElementById('pel-old-name').value = r.File_Name; document.getElementById('pel-old-url').value = r.File_URL; document.getElementById('pel-nama').value = r.Nama_Pelatihan; document.getElementById('pel-penyelenggara').value = r.Penyelenggara; document.getElementById('pel-tahun').value = r.Tahun; document.getElementById('pel-jp').value = r.Jumlah_JP; window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
-    function submitBiodata(e) {
+    async function submitBiodata(e) {
       e.preventDefault(); showLoading('Menyimpan biodata...');
       const newStatus = document.getElementById('bio-status').value;
-      google.script.run.withSuccessHandler(res => {
-        currentUser.statusKepegawaian = newStatus;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
-        loadGTKPanel();
-      }).saveGTKBiodata({
+      const res = await callAPI('saveGTKBiodata', {
         username: currentUser.username, nama: document.getElementById('bio-nama').value, nik: document.getElementById('bio-nik').value,
         jenisKelamin: document.getElementById('bio-jk').value, tempatLahir: document.getElementById('bio-tmp-lahir').value, tanggalLahir: document.getElementById('bio-tgl-lahir').value,
         alamatJalan: document.getElementById('bio-alamat').value, rtRw: document.getElementById('bio-rtrw').value, desa: document.getElementById('bio-desa').value,
@@ -1028,80 +1041,78 @@
         statusPerkawinan: document.getElementById('bio-kawin').value, namaPasangan: document.getElementById('bio-pasangan-nama').value, pekerjaanPasangan: document.getElementById('bio-pasangan-kerja').value,
         statusKepegawaian: newStatus, nip: document.getElementById('bio-nip').value
       });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      currentUser.statusKepegawaian = newStatus;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+      loadGTKPanel();
     }
 
-    function submitChangePassword(e) {
+    async function submitChangePassword(e) {
       e.preventDefault();
-      const oldP = document.getElementById('pwd-old').value;
-      const newP = document.getElementById('pwd-new').value;
+      const oldPass = document.getElementById('pwd-old').value;
+      const newPass = document.getElementById('pwd-new').value;
       const confP = document.getElementById('pwd-confirm').value;
-      if (newP !== confP) return openPopup({ type: 'warning', title: 'Tidak Cocok', message: 'Konfirmasi password baru tidak sama!' });
+      if (newPass !== confP) return openPopup({ type: 'warning', title: 'Tidak Cocok', message: 'Konfirmasi password baru tidak sama!' });
       showLoading('Memperbarui password...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
-        e.target.reset();
-      }).changePassword(currentUser.username, oldP, newP);
+      const res = await callAPI('changePassword', { username: currentUser.username, oldPass, newPass });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+      e.target.reset();
     }
 
     async function submitIjazah(e) {
       e.preventDefault(); const id = document.getElementById('ijz-id').value; const fileData = await readFileAsBase64('ijz-file');
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah Ijazah...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('ijazah'); loadGTKPanel();
-      }).saveIjazah({ id, existingFileName: document.getElementById('ijz-old-name').value, existingFileUrl: document.getElementById('ijz-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenjang: document.getElementById('ijz-jenjang').value, satuanPendidikan: document.getElementById('ijz-satuan').value, fakultas: document.getElementById('ijz-fakultas').value, tahunMasuk: document.getElementById('ijz-masuk').value, tahunLulus: document.getElementById('ijz-lulus').value, nisNim: document.getElementById('ijz-nis').value, gelarAkademik: document.getElementById('ijz-gelar').value, fileData });
+      const res = await callAPI('saveIjazah', { id, existingFileName: document.getElementById('ijz-old-name').value, existingFileUrl: document.getElementById('ijz-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenjang: document.getElementById('ijz-jenjang').value, satuanPendidikan: document.getElementById('ijz-satuan').value, fakultas: document.getElementById('ijz-fakultas').value, tahunMasuk: document.getElementById('ijz-masuk').value, tahunLulus: document.getElementById('ijz-lulus').value, nisNim: document.getElementById('ijz-nis').value, gelarAkademik: document.getElementById('ijz-gelar').value, fileData });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('ijazah'); loadGTKPanel();
     }
 
     async function submitSKPengangkatan(e) {
       e.preventDefault(); const id = document.getElementById('skpeng-id').value; const fileData = await readFileAsBase64('skpeng-file');
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah SK Pengangkatan...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpeng'); loadGTKPanel();
-      }).saveSKPengangkatan({ id, existingFileName: document.getElementById('skpeng-old-name').value, existingFileUrl: document.getElementById('skpeng-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisSK: document.getElementById('skpeng-jenis').value, nomorSK: document.getElementById('skpeng-nomor').value, tanggalSK: document.getElementById('skpeng-tgl').value, tmtSK: document.getElementById('skpeng-tmt').value, pejabatPengangkat: document.getElementById('skpeng-pejabat').value, fileData });
+      const res = await callAPI('saveSKPengangkatan', { id, existingFileName: document.getElementById('skpeng-old-name').value, existingFileUrl: document.getElementById('skpeng-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisSK: document.getElementById('skpeng-jenis').value, nomorSK: document.getElementById('skpeng-nomor').value, tanggalSK: document.getElementById('skpeng-tgl').value, tmtSK: document.getElementById('skpeng-tmt').value, pejabatPengangkat: document.getElementById('skpeng-pejabat').value, fileData });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpeng'); loadGTKPanel();
     }
 
     async function submitSKKepangkatan(e) {
       e.preventDefault(); const id = document.getElementById('skpang-id').value; const fileData = await readFileAsBase64('skpang-file');
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah SK Kepangkatan...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpang'); loadGTKPanel();
-      }).saveSKKepangkatan({ id, existingFileName: document.getElementById('skpang-old-name').value, existingFileUrl: document.getElementById('skpang-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skpang-gol').value, nomorSK: document.getElementById('skpang-nomor').value, tanggalSK: document.getElementById('skpang-tgl').value, tmtPangkat: document.getElementById('skpang-tmt').value, masaKerjaTahun: document.getElementById('skpang-thn').value, masaKerjaBulan: document.getElementById('skpang-bln').value, fileData });
+      const res = await callAPI('saveSKKepangkatan', { id, existingFileName: document.getElementById('skpang-old-name').value, existingFileUrl: document.getElementById('skpang-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skpang-gol').value, nomorSK: document.getElementById('skpang-nomor').value, tanggalSK: document.getElementById('skpang-tgl').value, tmtPangkat: document.getElementById('skpang-tmt').value, masaKerjaTahun: document.getElementById('skpang-thn').value, masaKerjaBulan: document.getElementById('skpang-bln').value, fileData });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpang'); loadGTKPanel();
     }
 
     async function submitSKBerkala(e) {
       e.preventDefault(); const id = document.getElementById('skberk-id').value; const fileData = await readFileAsBase64('skberk-file');
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah SK Berkala...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skberk'); loadGTKPanel();
-      }).saveSKBerkala({ id, existingFileName: document.getElementById('skberk-old-name').value, existingFileUrl: document.getElementById('skberk-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skberk-gol').value, nomorSK: document.getElementById('skberk-nomor').value, tanggalSK: document.getElementById('skberk-tgl').value, tmtBerkala: document.getElementById('skberk-tmt').value, masaKerjaTahun: document.getElementById('skberk-thn').value, masaKerjaBulan: document.getElementById('skberk-bln').value, fileData });
+      const res = await callAPI('saveSKBerkala', { id, existingFileName: document.getElementById('skberk-old-name').value, existingFileUrl: document.getElementById('skberk-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skberk-gol').value, nomorSK: document.getElementById('skberk-nomor').value, tanggalSK: document.getElementById('skberk-tgl').value, tmtBerkala: document.getElementById('skberk-tmt').value, masaKerjaTahun: document.getElementById('skberk-thn').value, masaKerjaBulan: document.getElementById('skberk-bln').value, fileData });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skberk'); loadGTKPanel();
     }
 
     async function submitKependudukan(e) {
       e.preventDefault(); const id = document.getElementById('kep-id').value; const fileData = await readFileAsBase64('kep-file');
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah Dokumen Kependudukan...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('kep'); loadGTKPanel();
-      }).saveKependudukan({ id, existingFileName: document.getElementById('kep-old-name').value, existingFileUrl: document.getElementById('kep-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisDokumen: document.getElementById('kep-jenis').value, fileData });
+      const res = await callAPI('saveKependudukan', { id, existingFileName: document.getElementById('kep-old-name').value, existingFileUrl: document.getElementById('kep-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisDokumen: document.getElementById('kep-jenis').value, fileData });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('kep'); loadGTKPanel();
     }
 
     async function submitPelatihan(e) {
       e.preventDefault(); const id = document.getElementById('pel-id').value; const fileData = await readFileAsBase64('pel-file');
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file sertifikat PDF terlebih dahulu!' });
       showLoading('Mengunggah Sertifikat Pelatihan...');
-      google.script.run.withSuccessHandler(res => {
-        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-        openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('pelatihan'); loadGTKPanel();
-      }).savePelatihan({ id, existingFileName: document.getElementById('pel-old-name').value, existingFileUrl: document.getElementById('pel-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, namaPelatihan: document.getElementById('pel-nama').value, penyelenggara: document.getElementById('pel-penyelenggara').value, tahun: document.getElementById('pel-tahun').value, jumlahJP: document.getElementById('pel-jp').value, fileData });
+      const res = await callAPI('savePelatihan', { id, existingFileName: document.getElementById('pel-old-name').value, existingFileUrl: document.getElementById('pel-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, namaPelatihan: document.getElementById('pel-nama').value, penyelenggara: document.getElementById('pel-penyelenggara').value, tahun: document.getElementById('pel-tahun').value, jumlahJP: document.getElementById('pel-jp').value, fileData });
+      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('pelatihan'); loadGTKPanel();
     }
   </script>
 </body>
