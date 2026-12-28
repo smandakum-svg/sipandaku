@@ -92,13 +92,11 @@
           <span class="text-xs font-bold uppercase tracking-wider text-brand-orange">Sambutan Kepala Sekolah</span>
           <h3 class="text-2xl sm:text-3xl font-bold text-brand-blue">Selamat Datang di SIPANDAKU</h3>
           <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
-            SIPANDAKU (Sistem Penyimpanan Arsip Digital SMANDAKU). Aplikasi ini hadir sebagai upaya SMA Negeri 2 Kumai dalam mewujudkan pengelolaan arsip digital yang lebih tertib, praktis, terintegrasi, dan mudah diakses oleh seluruh Guru dan Tenaga Kependidikan (GTK).
+            Selamat datang di SIPANDAKU (Sistem Penyimpanan Arsip Digital SMANDAKU). Aplikasi ini hadir sebagai upaya SMA Negeri 2 Kumai dalam mewujudkan pengelolaan arsip digital yang lebih tertib, praktis, terintegrasi, dan mudah diakses oleh seluruh Guru dan Tenaga Kependidikan (GTK).
           </p>
           <p class="text-slate-700 font-semibold italic text-sm sm:text-base">Mari bersama membangun budaya kerja digital di SMAN 2 Kumai.</p>
           <div class="pt-3 border-t border-slate-200">
-            <p class="font-bold text-brand-blue text-lg">Kunisa Soliha, M. Pd.</p>
-            <p class="text-slate-700 font-semibold italic text-sm sm:text-base">Plt. Kepala Sekolah</p>
-            
+            <p class="font-bold text-brand-blue text-lg">Kepala SMA Negeri 2 Kumai</p>
           </div>
         </div>
       </div>
@@ -400,7 +398,7 @@
             <div><label class="font-semibold">Tahun Lulus</label><input type="number" id="ijz-lulus" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">NIS / NIM</label><input id="ijz-nis" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Gelar Akademik</label><input id="ijz-gelar" class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
-            <div class="sm:col-span-2"><label class="font-semibold">Upload File PDF</label><input type="file" id="ijz-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2"><label class="font-semibold">Upload File PDF <span class="text-xs font-normal text-red-500">(Maks. 1 MB)</span></label><input type="file" id="ijz-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
               <button type="button" onclick="resetArsipForm('ijazah')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
               <button type="submit" class="bg-brand-orange hover:bg-brand-orangeHover text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Ijazah</button>
@@ -421,7 +419,7 @@
             <div><label class="font-semibold">Tanggal SK</label><input type="date" id="skpeng-tgl" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">TMT SK</label><input type="date" id="skpeng-tmt" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Pejabat Pengangkat</label><input id="skpeng-pejabat" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
-            <div><label class="font-semibold">Upload SK PDF</label><input type="file" id="skpeng-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div><label class="font-semibold">Upload SK PDF <span class="text-xs font-normal text-red-500">(Maks. 1 MB)</span></label><input type="file" id="skpeng-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
               <button type="button" onclick="resetArsipForm('skpeng')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
               <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan SK</button>
@@ -443,7 +441,7 @@
             <div><label class="font-semibold">TMT Pangkat</label><input type="date" id="skpang-tmt" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Masa Kerja (Tahun)</label><input type="number" id="skpang-thn" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Masa Kerja (Bulan)</label><input type="number" id="skpang-bln" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
-            <div class="sm:col-span-2 lg:col-span-3"><label class="font-semibold">Upload SK PDF</label><input type="file" id="skpang-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3"><label class="font-semibold">Upload SK PDF <span class="text-xs font-normal text-red-500">(Maks. 1 MB)</span></label><input type="file" id="skpang-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
               <button type="button" onclick="resetArsipForm('skpang')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
               <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan SK Kepangkatan</button>
@@ -465,7 +463,7 @@
             <div><label class="font-semibold">TMT Berkala</label><input type="date" id="skberk-tmt" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Masa Kerja (Tahun)</label><input type="number" id="skberk-thn" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Masa Kerja (Bulan)</label><input type="number" id="skberk-bln" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
-            <div class="sm:col-span-2 lg:col-span-3"><label class="font-semibold">Upload SK PDF</label><input type="file" id="skberk-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div class="sm:col-span-2 lg:col-span-3"><label class="font-semibold">Upload SK PDF <span class="text-xs font-normal text-red-500">(Maks. 1 MB)</span></label><input type="file" id="skberk-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
               <button type="button" onclick="resetArsipForm('skberk')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
               <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan SK Berkala</button>
@@ -482,7 +480,7 @@
           <form id="form-kep" onsubmit="submitKependudukan(event)" class="grid sm:grid-cols-2 gap-4 text-sm items-end">
             <input type="hidden" id="kep-id"><input type="hidden" id="kep-old-name"><input type="hidden" id="kep-old-url">
             <div><label class="font-semibold">Jenis Dokumen</label><select id="kep-jenis" class="w-full mt-1 px-3 py-2 border rounded-lg"><option>KTP</option><option>Kartu Keluarga</option><option>Akta Kelahiran</option><option>NPWP</option></select></div>
-            <div><label class="font-semibold">Upload File PDF</label><input type="file" id="kep-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div><label class="font-semibold">Upload File PDF <span class="text-xs font-normal text-red-500">(Maks. 1 MB)</span></label><input type="file" id="kep-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
             <div class="sm:col-span-2 flex justify-end gap-2">
               <button type="button" onclick="resetArsipForm('kep')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
               <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Dokumen</button>
@@ -502,7 +500,7 @@
             <div><label class="font-semibold">Penyelenggara</label><input id="pel-penyelenggara" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Tahun</label><input type="number" id="pel-tahun" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
             <div><label class="font-semibold">Jumlah JP (Jam Pelajaran)</label><input type="number" id="pel-jp" required class="w-full mt-1 px-3 py-2 border rounded-lg"></div>
-            <div><label class="font-semibold">Upload Sertifikat (PDF)</label><input type="file" id="pel-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
+            <div><label class="font-semibold">Upload Sertifikat PDF <span class="text-xs font-normal text-red-500">(Maks. 1 MB)</span></label><input type="file" id="pel-file" accept=".pdf" class="w-full mt-1 px-3 py-1.5 border rounded-lg"></div>
             <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2">
               <button type="button" onclick="resetArsipForm('pelatihan')" class="px-4 py-2 rounded-xl border text-slate-600">Batal Edit</button>
               <button type="submit" class="bg-brand-orange text-white px-6 py-2.5 rounded-xl font-bold shadow"><i class="fa-solid fa-cloud-arrow-up mr-2"></i> Simpan Sertifikat</button>
@@ -528,7 +526,10 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     // GANTI URL DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT ANDA
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyHv4pFGySB54iBLfLTc_NjsHvOvJLFPcKX8qGiffLjW75bMRNTdpfSAPuGYk0CmaXL/exec';
+    const API_URL = 'https://script.googleusercontent.com/a/macros/admin.sma.belajar.id/echo?user_content_key=AYwcFureqw0ulwu5r157KDzw1dxkYirVhcGG9xtQhZFVFSHAUeqTIq4BklObZTjZitLD2Gn1SFufmOTthYbQHHTXY0C6pPHWNw8ruV6T5f7mY4psaAo25tLDiyETnisZCHgsj_hcFzuTz71IyhrYgcNRmnxRdohkhEWCABKu5cuOBTodps3kFzYUTdRrfCwIOu5oyMzth-s7A9Fvp5HxjPUOG7PkcT8k4VUXMb4cIVUHbszY-6S5mXwA7J-i-bJnYc6rWZsd2RJ0kgRiMYIBj1_WV5b_azkf-6sZB08lNOyZ7Bzq9YFdMBSiU2who85JIQ&lib=MTp5iEviQ9hk6prbvFtX0_r5SzcluLiui';
+
+    // Batas maksimal ukuran file upload (dalam MB)
+    const MAX_FILE_SIZE_MB = 1;
 
     async function callAPI(action, payload = {}) {
       try {
@@ -642,10 +643,37 @@
       document.getElementById('wrap-pasangan-kerja').classList.toggle('hidden-view', !show);
     }
 
+    // Validasi Format PDF & Ukuran Maksimal 1 MB
     function readFileAsBase64(inputId) {
       return new Promise((resolve, reject) => {
-        const file = document.getElementById(inputId).files[0];
+        const fileInput = document.getElementById(inputId);
+        const file = fileInput.files[0];
         if (!file) return resolve(null);
+
+        // 1. Cek format file harus PDF
+        if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+          fileInput.value = '';
+          openPopup({
+            type: 'warning',
+            title: 'Format Tidak Sesuai',
+            message: 'Hanya file berformat PDF yang diperbolehkan!'
+          });
+          return resolve('INVALID_FILE');
+        }
+
+        // 2. Cek ukuran maksimal (1 MB)
+        const maxSizeBytes = MAX_FILE_SIZE_MB * 1024 * 1024;
+        if (file.size > maxSizeBytes) {
+          const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+          fileInput.value = '';
+          openPopup({
+            type: 'warning',
+            title: 'File Terlalu Besar',
+            message: `Ukuran file Anda ${sizeMB} MB. Maksimal ukuran file yang diizinkan adalah ${MAX_FILE_SIZE_MB} MB. Silakan kompres PDF terlebih dahulu.`
+          });
+          return resolve('INVALID_FILE');
+        }
+
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
         reader.onerror = () => reject('Gagal membaca file!');
@@ -1065,6 +1093,7 @@
 
     async function submitIjazah(e) {
       e.preventDefault(); const id = document.getElementById('ijz-id').value; const fileData = await readFileAsBase64('ijz-file');
+      if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah Ijazah...');
       const res = await callAPI('saveIjazah', { id, existingFileName: document.getElementById('ijz-old-name').value, existingFileUrl: document.getElementById('ijz-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenjang: document.getElementById('ijz-jenjang').value, satuanPendidikan: document.getElementById('ijz-satuan').value, fakultas: document.getElementById('ijz-fakultas').value, tahunMasuk: document.getElementById('ijz-masuk').value, tahunLulus: document.getElementById('ijz-lulus').value, nisNim: document.getElementById('ijz-nis').value, gelarAkademik: document.getElementById('ijz-gelar').value, fileData });
@@ -1074,6 +1103,7 @@
 
     async function submitSKPengangkatan(e) {
       e.preventDefault(); const id = document.getElementById('skpeng-id').value; const fileData = await readFileAsBase64('skpeng-file');
+      if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah SK Pengangkatan...');
       const res = await callAPI('saveSKPengangkatan', { id, existingFileName: document.getElementById('skpeng-old-name').value, existingFileUrl: document.getElementById('skpeng-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisSK: document.getElementById('skpeng-jenis').value, nomorSK: document.getElementById('skpeng-nomor').value, tanggalSK: document.getElementById('skpeng-tgl').value, tmtSK: document.getElementById('skpeng-tmt').value, pejabatPengangkat: document.getElementById('skpeng-pejabat').value, fileData });
@@ -1083,6 +1113,7 @@
 
     async function submitSKKepangkatan(e) {
       e.preventDefault(); const id = document.getElementById('skpang-id').value; const fileData = await readFileAsBase64('skpang-file');
+      if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah SK Kepangkatan...');
       const res = await callAPI('saveSKKepangkatan', { id, existingFileName: document.getElementById('skpang-old-name').value, existingFileUrl: document.getElementById('skpang-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skpang-gol').value, nomorSK: document.getElementById('skpang-nomor').value, tanggalSK: document.getElementById('skpang-tgl').value, tmtPangkat: document.getElementById('skpang-tmt').value, masaKerjaTahun: document.getElementById('skpang-thn').value, masaKerjaBulan: document.getElementById('skpang-bln').value, fileData });
@@ -1092,6 +1123,7 @@
 
     async function submitSKBerkala(e) {
       e.preventDefault(); const id = document.getElementById('skberk-id').value; const fileData = await readFileAsBase64('skberk-file');
+      if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah SK Berkala...');
       const res = await callAPI('saveSKBerkala', { id, existingFileName: document.getElementById('skberk-old-name').value, existingFileUrl: document.getElementById('skberk-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skberk-gol').value, nomorSK: document.getElementById('skberk-nomor').value, tanggalSK: document.getElementById('skberk-tgl').value, tmtBerkala: document.getElementById('skberk-tmt').value, masaKerjaTahun: document.getElementById('skberk-thn').value, masaKerjaBulan: document.getElementById('skberk-bln').value, fileData });
@@ -1101,6 +1133,7 @@
 
     async function submitKependudukan(e) {
       e.preventDefault(); const id = document.getElementById('kep-id').value; const fileData = await readFileAsBase64('kep-file');
+      if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
       showLoading('Mengunggah Dokumen Kependudukan...');
       const res = await callAPI('saveKependudukan', { id, existingFileName: document.getElementById('kep-old-name').value, existingFileUrl: document.getElementById('kep-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisDokumen: document.getElementById('kep-jenis').value, fileData });
@@ -1110,6 +1143,7 @@
 
     async function submitPelatihan(e) {
       e.preventDefault(); const id = document.getElementById('pel-id').value; const fileData = await readFileAsBase64('pel-file');
+      if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file sertifikat PDF terlebih dahulu!' });
       showLoading('Mengunggah Sertifikat Pelatihan...');
       const res = await callAPI('savePelatihan', { id, existingFileName: document.getElementById('pel-old-name').value, existingFileUrl: document.getElementById('pel-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, namaPelatihan: document.getElementById('pel-nama').value, penyelenggara: document.getElementById('pel-penyelenggara').value, tahun: document.getElementById('pel-tahun').value, jumlahJP: document.getElementById('pel-jp').value, fileData });
