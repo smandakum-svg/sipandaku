@@ -528,7 +528,7 @@
     // GANTI URL DI BAWAH INI DENGAN URL WEB APP APPS SCRIPT ANDA
     const API_URL = 'https://script.google.com/macros/s/AKfycbyHv4pFGySB54iBLfLTc_NjsHvOvJLFPcKX8qGiffLjW75bMRNTdpfSAPuGYk0CmaXL/exec';
 
-    // Batas maksimal ukuran file upload (dalam MB)
+    // Batas maksimal ukuran file upload (0.5 MB = ~500 KB)
     const MAX_FILE_SIZE_MB = 0.5;
 
     async function callAPI(action, payload = {}) {
@@ -627,6 +627,28 @@
     function closePopup() { document.getElementById('custom-popup').classList.add('hidden-view'); }
     function showLoading(msg = 'Memproses...') { openPopup({ type: 'loading', title: 'Mohon Tunggu', message: msg }); }
 
+    // Nonaktifkan tombol submit sementara agar tidak terjadi klik ganda / file double
+    function setSubmitButtonState(formEvent, isLoading, loadingText = 'Menyimpan...') {
+      const form = formEvent.target;
+      const btn = form.querySelector('button[type="submit"]');
+      if (!btn) return;
+
+      if (isLoading) {
+        if (!btn.dataset.originalHtml) {
+          btn.dataset.originalHtml = btn.innerHTML;
+        }
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-not-allowed');
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> ${loadingText}`;
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60', 'cursor-not-allowed');
+        if (btn.dataset.originalHtml) {
+          btn.innerHTML = btn.dataset.originalHtml;
+        }
+      }
+    }
+
     function showView(viewName) {
       ['landing', 'login', 'admin', 'gtk'].forEach(v => document.getElementById('view-' + v).classList.add('hidden-view'));
       document.getElementById('view-' + viewName).classList.remove('hidden-view');
@@ -643,7 +665,7 @@
       document.getElementById('wrap-pasangan-kerja').classList.toggle('hidden-view', !show);
     }
 
-    // Validasi Format PDF & Ukuran Maksimal 1 MB
+    // Validasi Format PDF & Ukuran Maksimal 500 KB
     function readFileAsBase64(inputId) {
       return new Promise((resolve, reject) => {
         const fileInput = document.getElementById(inputId);
@@ -661,15 +683,15 @@
           return resolve('INVALID_FILE');
         }
 
-        // 2. Cek ukuran maksimal (1 MB)
+        // 2. Cek ukuran maksimal (500 KB)
         const maxSizeBytes = MAX_FILE_SIZE_MB * 1024 * 1024;
         if (file.size > maxSizeBytes) {
-          const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+          const sizeKB = Math.round(file.size / 1024);
           fileInput.value = '';
           openPopup({
             type: 'warning',
             title: 'File Terlalu Besar',
-            message: `Ukuran file Anda ${sizeMB} MB. Maksimal ukuran file yang diizinkan adalah ${MAX_FILE_SIZE_MB} MB. Silakan kompres PDF terlebih dahulu.`
+            message: `Ukuran file Anda ${sizeKB} KB. Maksimal ukuran file yang diizinkan adalah 500 KB. Silakan kompres PDF terlebih dahulu.`
           });
           return resolve('INVALID_FILE');
         }
@@ -702,23 +724,28 @@
 
     async function handleLogin(e) {
       e.preventDefault();
+      setSubmitButtonState(e, true, 'Memverifikasi...');
       showLoading('Memverifikasi akun...');
-      const res = await callAPI('loginUser', {
-        username: document.getElementById('login-username').value,
-        password: document.getElementById('login-password').value
-      });
-      closePopup();
-      if (!res.success) return openPopup({ type: 'error', title: 'Login Gagal', message: res.message });
-      currentUser = res.user;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      if (currentUser.role === 'admin') {
-        showView('admin');
-        switchAdminTab('dashboard');
-        loadAdminDashboard();
-      } else {
-        showView('gtk');
-        switchGTKTab('biodata');
-        loadGTKPanel();
+      try {
+        const res = await callAPI('loginUser', {
+          username: document.getElementById('login-username').value,
+          password: document.getElementById('login-password').value
+        });
+        closePopup();
+        if (!res.success) return openPopup({ type: 'error', title: 'Login Gagal', message: res.message });
+        currentUser = res.user;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        if (currentUser.role === 'admin') {
+          showView('admin');
+          switchAdminTab('dashboard');
+          loadAdminDashboard();
+        } else {
+          showView('gtk');
+          switchGTKTab('biodata');
+          loadGTKPanel();
+        }
+      } finally {
+        setSubmitButtonState(e, false);
       }
     }
 
@@ -886,6 +913,7 @@
       const file = document.getElementById('import-gtk-file').files[0];
       if (!file) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file Excel terlebih dahulu!' });
 
+      setSubmitButtonState(e, true, 'Mengimport...');
       showLoading('Membaca file Excel & mengimport data...');
       const reader = new FileReader();
       reader.onload = async function (evt) {
@@ -915,6 +943,8 @@
         } catch (err) {
           closePopup();
           openPopup({ type: 'error', title: 'Format Tidak Valid', message: 'Gagal membaca file Excel: ' + err.message });
+        } finally {
+          setSubmitButtonState(e, false);
         }
       };
       reader.readAsArrayBuffer(file);
@@ -923,18 +953,23 @@
     async function submitAddOrEditGTK(e) {
       e.preventDefault();
       const isEdit = document.getElementById('adm-is-edit').value === 'true';
+      setSubmitButtonState(e, true, isEdit ? 'Memperbarui...' : 'Menyimpan...');
       showLoading(isEdit ? 'Memperbarui GTK...' : 'Menyimpan GTK...');
-      const payload = {
-        username: document.getElementById('adm-in-user').value, password: document.getElementById('adm-in-pass').value,
-        nama: document.getElementById('adm-in-nama').value, nik: document.getElementById('adm-in-nik').value,
-        statusKepegawaian: document.getElementById('adm-in-status').value, nip: document.getElementById('adm-in-nip').value
-      };
-      const res = await callAPI(isEdit ? 'updateGTKByAdmin' : 'addInitialGTK', payload);
-      closePopup();
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message });
-      closeAddGTKModal();
-      loadAdminDashboard();
+      try {
+        const payload = {
+          username: document.getElementById('adm-in-user').value, password: document.getElementById('adm-in-pass').value,
+          nama: document.getElementById('adm-in-nama').value, nik: document.getElementById('adm-in-nik').value,
+          statusKepegawaian: document.getElementById('adm-in-status').value, nip: document.getElementById('adm-in-nip').value
+        };
+        const res = await callAPI(isEdit ? 'updateGTKByAdmin' : 'addInitialGTK', payload);
+        closePopup();
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        closeAddGTKModal();
+        loadAdminDashboard();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     function deleteAdminGTK(username, nama) {
@@ -1060,22 +1095,28 @@
     function editPelatihan(id) { const r = cachedGTKData.pelatihan.find(x => x.ID === id); if (!r) return; document.getElementById('pel-id').value = r.ID; document.getElementById('pel-old-name').value = r.File_Name; document.getElementById('pel-old-url').value = r.File_URL; document.getElementById('pel-nama').value = r.Nama_Pelatihan; document.getElementById('pel-penyelenggara').value = r.Penyelenggara; document.getElementById('pel-tahun').value = r.Tahun; document.getElementById('pel-jp').value = r.Jumlah_JP; window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
     async function submitBiodata(e) {
-      e.preventDefault(); showLoading('Menyimpan biodata...');
-      const newStatus = document.getElementById('bio-status').value;
-      const res = await callAPI('saveGTKBiodata', {
-        username: currentUser.username, nama: document.getElementById('bio-nama').value, nik: document.getElementById('bio-nik').value,
-        jenisKelamin: document.getElementById('bio-jk').value, tempatLahir: document.getElementById('bio-tmp-lahir').value, tanggalLahir: document.getElementById('bio-tgl-lahir').value,
-        alamatJalan: document.getElementById('bio-alamat').value, rtRw: document.getElementById('bio-rtrw').value, desa: document.getElementById('bio-desa').value,
-        kecamatan: document.getElementById('bio-kecamatan').value, kabupaten: document.getElementById('bio-kabupaten').value, provinsi: document.getElementById('bio-provinsi').value,
-        noKK: document.getElementById('bio-kk').value, agama: document.getElementById('bio-agama').value, npwp: document.getElementById('bio-npwp').value,
-        statusPerkawinan: document.getElementById('bio-kawin').value, namaPasangan: document.getElementById('bio-pasangan-nama').value, pekerjaanPasangan: document.getElementById('bio-pasangan-kerja').value,
-        statusKepegawaian: newStatus, nip: document.getElementById('bio-nip').value
-      });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      currentUser.statusKepegawaian = newStatus;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message });
-      loadGTKPanel();
+      e.preventDefault();
+      setSubmitButtonState(e, true, 'Menyimpan...');
+      showLoading('Menyimpan biodata...');
+      try {
+        const newStatus = document.getElementById('bio-status').value;
+        const res = await callAPI('saveGTKBiodata', {
+          username: currentUser.username, nama: document.getElementById('bio-nama').value, nik: document.getElementById('bio-nik').value,
+          jenisKelamin: document.getElementById('bio-jk').value, tempatLahir: document.getElementById('bio-tmp-lahir').value, tanggalLahir: document.getElementById('bio-tgl-lahir').value,
+          alamatJalan: document.getElementById('bio-alamat').value, rtRw: document.getElementById('bio-rtrw').value, desa: document.getElementById('bio-desa').value,
+          kecamatan: document.getElementById('bio-kecamatan').value, kabupaten: document.getElementById('bio-kabupaten').value, provinsi: document.getElementById('bio-provinsi').value,
+          noKK: document.getElementById('bio-kk').value, agama: document.getElementById('bio-agama').value, npwp: document.getElementById('bio-npwp').value,
+          statusPerkawinan: document.getElementById('bio-kawin').value, namaPasangan: document.getElementById('bio-pasangan-nama').value, pekerjaanPasangan: document.getElementById('bio-pasangan-kerja').value,
+          statusKepegawaian: newStatus, nip: document.getElementById('bio-nip').value
+        });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        currentUser.statusKepegawaian = newStatus;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitChangePassword(e) {
@@ -1084,71 +1125,136 @@
       const newPass = document.getElementById('pwd-new').value;
       const confP = document.getElementById('pwd-confirm').value;
       if (newPass !== confP) return openPopup({ type: 'warning', title: 'Tidak Cocok', message: 'Konfirmasi password baru tidak sama!' });
+      setSubmitButtonState(e, true, 'Memperbarui...');
       showLoading('Memperbarui password...');
-      const res = await callAPI('changePassword', { username: currentUser.username, oldPass, newPass });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message });
-      e.target.reset();
+      try {
+        const res = await callAPI('changePassword', { username: currentUser.username, oldPass, newPass });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        e.target.reset();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitIjazah(e) {
-      e.preventDefault(); const id = document.getElementById('ijz-id').value; const fileData = await readFileAsBase64('ijz-file');
+      e.preventDefault();
+      const id = document.getElementById('ijz-id').value;
+      const fileData = await readFileAsBase64('ijz-file');
       if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+
+      setSubmitButtonState(e, true, 'Mengunggah...');
       showLoading('Mengunggah Ijazah...');
-      const res = await callAPI('saveIjazah', { id, existingFileName: document.getElementById('ijz-old-name').value, existingFileUrl: document.getElementById('ijz-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenjang: document.getElementById('ijz-jenjang').value, satuanPendidikan: document.getElementById('ijz-satuan').value, fakultas: document.getElementById('ijz-fakultas').value, tahunMasuk: document.getElementById('ijz-masuk').value, tahunLulus: document.getElementById('ijz-lulus').value, nisNim: document.getElementById('ijz-nis').value, gelarAkademik: document.getElementById('ijz-gelar').value, fileData });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('ijazah'); loadGTKPanel();
+      try {
+        const res = await callAPI('saveIjazah', { id, existingFileName: document.getElementById('ijz-old-name').value, existingFileUrl: document.getElementById('ijz-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenjang: document.getElementById('ijz-jenjang').value, satuanPendidikan: document.getElementById('ijz-satuan').value, fakultas: document.getElementById('ijz-fakultas').value, tahunMasuk: document.getElementById('ijz-masuk').value, tahunLulus: document.getElementById('ijz-lulus').value, nisNim: document.getElementById('ijz-nis').value, gelarAkademik: document.getElementById('ijz-gelar').value, fileData });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        resetArsipForm('ijazah');
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitSKPengangkatan(e) {
-      e.preventDefault(); const id = document.getElementById('skpeng-id').value; const fileData = await readFileAsBase64('skpeng-file');
+      e.preventDefault();
+      const id = document.getElementById('skpeng-id').value;
+      const fileData = await readFileAsBase64('skpeng-file');
       if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+
+      setSubmitButtonState(e, true, 'Mengunggah...');
       showLoading('Mengunggah SK Pengangkatan...');
-      const res = await callAPI('saveSKPengangkatan', { id, existingFileName: document.getElementById('skpeng-old-name').value, existingFileUrl: document.getElementById('skpeng-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisSK: document.getElementById('skpeng-jenis').value, nomorSK: document.getElementById('skpeng-nomor').value, tanggalSK: document.getElementById('skpeng-tgl').value, tmtSK: document.getElementById('skpeng-tmt').value, pejabatPengangkat: document.getElementById('skpeng-pejabat').value, fileData });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpeng'); loadGTKPanel();
+      try {
+        const res = await callAPI('saveSKPengangkatan', { id, existingFileName: document.getElementById('skpeng-old-name').value, existingFileUrl: document.getElementById('skpeng-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisSK: document.getElementById('skpeng-jenis').value, nomorSK: document.getElementById('skpeng-nomor').value, tanggalSK: document.getElementById('skpeng-tgl').value, tmtSK: document.getElementById('skpeng-tmt').value, pejabatPengangkat: document.getElementById('skpeng-pejabat').value, fileData });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        resetArsipForm('skpeng');
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitSKKepangkatan(e) {
-      e.preventDefault(); const id = document.getElementById('skpang-id').value; const fileData = await readFileAsBase64('skpang-file');
+      e.preventDefault();
+      const id = document.getElementById('skpang-id').value;
+      const fileData = await readFileAsBase64('skpang-file');
       if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+
+      setSubmitButtonState(e, true, 'Mengunggah...');
       showLoading('Mengunggah SK Kepangkatan...');
-      const res = await callAPI('saveSKKepangkatan', { id, existingFileName: document.getElementById('skpang-old-name').value, existingFileUrl: document.getElementById('skpang-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skpang-gol').value, nomorSK: document.getElementById('skpang-nomor').value, tanggalSK: document.getElementById('skpang-tgl').value, tmtPangkat: document.getElementById('skpang-tmt').value, masaKerjaTahun: document.getElementById('skpang-thn').value, masaKerjaBulan: document.getElementById('skpang-bln').value, fileData });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skpang'); loadGTKPanel();
+      try {
+        const res = await callAPI('saveSKKepangkatan', { id, existingFileName: document.getElementById('skpang-old-name').value, existingFileUrl: document.getElementById('skpang-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skpang-gol').value, nomorSK: document.getElementById('skpang-nomor').value, tanggalSK: document.getElementById('skpang-tgl').value, tmtPangkat: document.getElementById('skpang-tmt').value, masaKerjaTahun: document.getElementById('skpang-thn').value, masaKerjaBulan: document.getElementById('skpang-bln').value, fileData });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        resetArsipForm('skpang');
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitSKBerkala(e) {
-      e.preventDefault(); const id = document.getElementById('skberk-id').value; const fileData = await readFileAsBase64('skberk-file');
+      e.preventDefault();
+      const id = document.getElementById('skberk-id').value;
+      const fileData = await readFileAsBase64('skberk-file');
       if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+
+      setSubmitButtonState(e, true, 'Mengunggah...');
       showLoading('Mengunggah SK Berkala...');
-      const res = await callAPI('saveSKBerkala', { id, existingFileName: document.getElementById('skberk-old-name').value, existingFileUrl: document.getElementById('skberk-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skberk-gol').value, nomorSK: document.getElementById('skberk-nomor').value, tanggalSK: document.getElementById('skberk-tgl').value, tmtBerkala: document.getElementById('skberk-tmt').value, masaKerjaTahun: document.getElementById('skberk-thn').value, masaKerjaBulan: document.getElementById('skberk-bln').value, fileData });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('skberk'); loadGTKPanel();
+      try {
+        const res = await callAPI('saveSKBerkala', { id, existingFileName: document.getElementById('skberk-old-name').value, existingFileUrl: document.getElementById('skberk-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, pangkatGol: document.getElementById('skberk-gol').value, nomorSK: document.getElementById('skberk-nomor').value, tanggalSK: document.getElementById('skberk-tgl').value, tmtBerkala: document.getElementById('skberk-tmt').value, masaKerjaTahun: document.getElementById('skberk-thn').value, masaKerjaBulan: document.getElementById('skberk-bln').value, fileData });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        resetArsipForm('skberk');
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitKependudukan(e) {
-      e.preventDefault(); const id = document.getElementById('kep-id').value; const fileData = await readFileAsBase64('kep-file');
+      e.preventDefault();
+      const id = document.getElementById('kep-id').value;
+      const fileData = await readFileAsBase64('kep-file');
       if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file PDF terlebih dahulu!' });
+
+      setSubmitButtonState(e, true, 'Mengunggah...');
       showLoading('Mengunggah Dokumen Kependudukan...');
-      const res = await callAPI('saveKependudukan', { id, existingFileName: document.getElementById('kep-old-name').value, existingFileUrl: document.getElementById('kep-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisDokumen: document.getElementById('kep-jenis').value, fileData });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('kep'); loadGTKPanel();
+      try {
+        const res = await callAPI('saveKependudukan', { id, existingFileName: document.getElementById('kep-old-name').value, existingFileUrl: document.getElementById('kep-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, jenisDokumen: document.getElementById('kep-jenis').value, fileData });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        resetArsipForm('kep');
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
 
     async function submitPelatihan(e) {
-      e.preventDefault(); const id = document.getElementById('pel-id').value; const fileData = await readFileAsBase64('pel-file');
+      e.preventDefault();
+      const id = document.getElementById('pel-id').value;
+      const fileData = await readFileAsBase64('pel-file');
       if (fileData === 'INVALID_FILE') return;
       if (!id && !fileData) return openPopup({ type: 'warning', title: 'Perhatian', message: 'Pilih file sertifikat PDF terlebih dahulu!' });
+
+      setSubmitButtonState(e, true, 'Mengunggah...');
       showLoading('Mengunggah Sertifikat Pelatihan...');
-      const res = await callAPI('savePelatihan', { id, existingFileName: document.getElementById('pel-old-name').value, existingFileUrl: document.getElementById('pel-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, namaPelatihan: document.getElementById('pel-nama').value, penyelenggara: document.getElementById('pel-penyelenggara').value, tahun: document.getElementById('pel-tahun').value, jumlahJP: document.getElementById('pel-jp').value, fileData });
-      if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
-      openPopup({ type: 'success', title: 'Berhasil', message: res.message }); resetArsipForm('pelatihan'); loadGTKPanel();
+      try {
+        const res = await callAPI('savePelatihan', { id, existingFileName: document.getElementById('pel-old-name').value, existingFileUrl: document.getElementById('pel-old-url').value, username: currentUser.username, namaGTK: document.getElementById('bio-nama').value || currentUser.nama, namaPelatihan: document.getElementById('pel-nama').value, penyelenggara: document.getElementById('pel-penyelenggara').value, tahun: document.getElementById('pel-tahun').value, jumlahJP: document.getElementById('pel-jp').value, fileData });
+        if (!res.success) return openPopup({ type: 'error', title: 'Gagal', message: res.message });
+        openPopup({ type: 'success', title: 'Berhasil', message: res.message });
+        resetArsipForm('pelatihan');
+        loadGTKPanel();
+      } finally {
+        setSubmitButtonState(e, false);
+      }
     }
   </script>
 </body>
